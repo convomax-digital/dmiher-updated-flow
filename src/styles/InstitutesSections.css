@@ -456,14 +456,26 @@
 /* ================= DEANS ================= */
 .deans-section {
     @apply text-white py-10;
-    /* Solid colour first so the section never flashes white while the
-       gradient paints, and as the fallback if background-image is dropped. */
-    background-color: #000000;
-    background-image: var(--section-dark-gradient);
-    background-repeat: no-repeat;
-    background-size: 100% 100%;
+    /* Flat brand blue. This was the black→blue→purple
+       --section-dark-gradient; changed on request to the theme blue.
+       White body copy clears 6.86:1 on it. */
+    background-color: #2E57AA;
+    background-image: none;
 }
 
+/* The filled CTAs in this section are brand purple, which sits at 1.06:1
+   against the blue above — the white label stays readable but the button
+   SHAPE all but disappears. A hairline white ring restores the edge without
+   changing the brand fill. Scoped to this section only. */
+.deans-section a[class*="bg-[#91288D]"],
+.deans-section button[class*="bg-[#91288D]"],
+.deans-section a[class*="bg-[#91288d]"],
+.deans-section button[class*="bg-[#91288d]"] {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .6);
+}
+
+/* Not rendered: main.css hides every *-heading-line site-wide with
+   display:none. Kept so the accent returns styled if that is ever undone. */
 .deans-heading-line {
     @apply border-t-4 border-[#91288D] w-20 mb-2;
 }

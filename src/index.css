@@ -60,9 +60,12 @@
        a soft blue→lilac wash carrying dark grey text, not a brand fill. */
     --strip-gradient: linear-gradient(90deg, #E0E6F2 0%, #EEDFEE 100%);
 
-    /* Dark feature-section wash (Dean's Message), from aiher.edu.in's
-       .bg-adani-dark-gradient: near-black into brand blue into brand purple,
-       on a diagonal. Sits under white body copy. */
+    /* Dark feature-section wash, from aiher.edu.in's .bg-adani-dark-gradient:
+       near-black into brand blue into brand purple, on a diagonal, under
+       white body copy.
+       UNUSED since the Dean's Message section — its only consumer — was
+       switched to flat brand blue on request. Kept as the reference value in
+       case that section, or another dark one, wants the wash back. */
     --section-dark-gradient: linear-gradient(120deg, rgba(0, 0, 0, .95) 0%, rgba(46, 87, 170, .75) 55%, rgba(145, 40, 141, .9) 100%);
 
     /* Thin accent gradient — the nav-link underline and the programme tiles'

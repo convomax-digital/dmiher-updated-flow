@@ -1,53 +1,39 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight } from "../../../components/icons";
-import api from "../../../config/api";
+import useNotices from "../../../hooks/useNotices";
 
-// Cached fetch — react-query re-uses the response across every mount during
-// its staleTime window (5 min in entry-client.jsx). The old useEffect +
-// api.get pattern re-hit /api/bulletins every time the user navigated back
-// to home, flashed the null → data skeleton, and helped push the API into
-// its 429 rate limit under normal browsing.
-const fetchBulletins = async () => {
-  const { data } = await api.get("/bulletins");
-  return data;
-};
+// Server-side paged: this teaser shows one 4-item page of one tab and the
+// arrows step through pages at the API, instead of fetching the whole
+// /bulletins payload to slice 4 items out of it client-side.
+//
+// The request sends no `sort`, so the API keeps the admin's display_order —
+// the order this section has always rendered.
+const PER_PAGE = 4; // mirrors the API's items_per_page
 
 function HomeBulletin() {
-  const [activeTab, setActiveTab] = useState("");
-  const [currentIndex, setCurrentIndex] = useState(0);
+  // null = "whatever the API says is the first tab"; set once the visitor
+  // picks a tab, so their choice sticks across re-renders.
+  const [pickedTab, setPickedTab] = useState(null);
+  const [page, setPage] = useState(1);
 
-  const { data: responseData } = useQuery({
-    queryKey: ["bulletins"],
-    queryFn: fetchBulletins,
+  const { data, items, tabs, activeCategory, pagination } = useNotices({
+    type: "bulletins",
+    category: pickedTab ?? undefined,
+    page,
+    limit: PER_PAGE,
   });
-
-  // Response can be a bare section object or an array of sections; the
-  // section_id filter picks the right one out of the array shape without
-  // breaking the direct-object shape.
-  const section = Array.isArray(responseData)
-    ? responseData.find((item) => item.section_id === "home_BULLETIN_section")
-    : responseData;
-
-  const data = section?.data;
-
-  // Once the query resolves and we know the tabs list, sync activeTab to
-  // the first entry — but only if the user hasn't already picked one, so
-  // their tab choice sticks across re-renders.
-  if (data && !activeTab && data.tabs?.[0]) {
-    setActiveTab(data.tabs[0]);
-  }
 
   if (!data) return null;
 
-  const { title, tabs = [], content = {}, items_per_page = 4 } = data;
+  const { title } = data;
+  const current = pagination?.page ?? 1;
+  const lastPage = pagination?.last_page ?? 1;
 
-  const currentItems = content[activeTab] || [];
-  const visibleItems = currentItems.slice(
-    currentIndex,
-    currentIndex + items_per_page,
-  );
+  const selectTab = (tab) => {
+    setPickedTab(tab);
+    setPage(1);
+  };
 
   return (
     // Markup mirrors the live-site THE BULLETIN section (fonts / UI / spacing).
@@ -69,12 +55,9 @@ function HomeBulletin() {
               {tabs.map((tab, index) => (
                 <button
                   key={tab}
-                  onClick={() => {
-                    setActiveTab(tab);
-                    setCurrentIndex(0);
-                  }}
+                  onClick={() => selectTab(tab)}
                   className={`text-base md:text-xl whitespace-nowrap ${
-                    activeTab === tab ? "underline" : "hover:text-gray-400"
+                    activeCategory === tab ? "underline" : "hover:text-gray-400"
                   } ${
                     index < tabs.length - 1
                       ? "border-r-2 border-gray-500 pr-4"
@@ -90,25 +73,23 @@ function HomeBulletin() {
           {/* Slider arrows + VIEW ALL */}
           <div className="flex items-center space-x-3">
             <button
-              onClick={() =>
-                setCurrentIndex((p) => Math.max(p - items_per_page, 0))
-              }
-              disabled={currentIndex === 0}
+              onClick={() => setPage((p) => Math.max(p - 1, 1))}
+              disabled={current <= 1}
               aria-label="Previous"
               className="rounded-full border border-gray-400 p-2 hover:bg-gray-100 transition-colors disabled:opacity-40"
             >
               <ArrowLeft size={20} />
             </button>
             <button
-              onClick={() => setCurrentIndex((p) => p + items_per_page)}
-              disabled={currentIndex + items_per_page >= currentItems.length}
+              onClick={() => setPage((p) => p + 1)}
+              disabled={current >= lastPage}
               aria-label="Next"
               className="rounded-full border border-gray-500 p-2 hover:bg-gray-100 transition-colors disabled:opacity-40"
             >
               <ArrowRight size={20} />
             </button>
             <Link
-              to={`/bulletin?tab=${encodeURIComponent(activeTab)}`}
+              to={`/bulletin?tab=${encodeURIComponent(activeCategory ?? "")}`}
               className="text-[#91288D] font-semibold text-sm ml-1 cursor-pointer hover:underline whitespace-nowrap"
             >
               VIEW ALL
@@ -118,9 +99,9 @@ function HomeBulletin() {
 
         {/* Content */}
         <div className="pt-6 sm:pt-8 max-w-full grid lg:grid-cols-4 gap-4 sm:gap-6">
-          {visibleItems.map((item, index) => (
+          {items.map((item, index) => (
             <div
-              key={index}
+              key={`${current}-${index}`}
               className="border-0 md:border-r md:pr-3 last:border-0"
             >
               {item.url ? (

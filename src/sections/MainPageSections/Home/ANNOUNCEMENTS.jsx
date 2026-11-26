@@ -1,62 +1,46 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight } from "../../../components/icons";
-import api from "../../../config/api";
+import useNotices from "../../../hooks/useNotices";
 
-// Cached fetch — react-query re-uses the response across every mount of
-// HomeANNOUNCEMENTS during its staleTime window (5 min by default in
-// entry-client.jsx's QueryClient config). Before this we called
-// api.get("/announcements") inside a useEffect on every mount, so
-// navigating away from home and back re-fetched every time, flashed the
-// null → data skeleton, and contributed to the /api/announcements 429s
-// live users were hitting.
-const fetchAnnouncements = async () => {
-  const { data } = await api.get("/announcements");
-  return data;
-};
+// Server-side paged: this teaser shows one 4-item page of one category and
+// the arrows step through pages at the API. It used to fetch the whole
+// /announcements payload (~390 KB, 906 items) just to slice 4 items out of
+// it client-side.
+//
+// The request sends no `sort`, so the API keeps the admin's display_order —
+// the order this section has always rendered.
+const PER_PAGE = 4; // mirrors the API's items_per_page
 
 function HomeANNOUNCEMENTS() {
-  const [activeCategory, setActiveCategory] = useState("");
-  const [currentIndex, setCurrentIndex] = useState(0);
+  // null = "whatever the API says is the first tab"; set once the visitor
+  // picks a tab, so their choice sticks across re-renders.
+  const [pickedCategory, setPickedCategory] = useState(null);
+  const [page, setPage] = useState(1);
 
-  const { data: responseData } = useQuery({
-    queryKey: ["announcements"],
-    queryFn: fetchAnnouncements,
+  const {
+    data,
+    items,
+    tabs: categories,
+    activeCategory,
+    pagination,
+  } = useNotices({
+    type: "announcements",
+    category: pickedCategory ?? undefined,
+    page,
+    limit: PER_PAGE,
   });
-
-  // Response is either the section object directly or an array of section
-  // objects — the section_id filter picks the right one out of the array
-  // shape without breaking the direct-object shape.
-  const section = Array.isArray(responseData)
-    ? responseData.find(
-        (item) => item.section_id === "home_ANNOUNCEMENTS_section"
-      )
-    : responseData;
-
-  const data = section?.data;
-
-  // Once the query resolves and we know the categories list, sync
-  // activeCategory to the first entry (only if the user hasn't already
-  // picked one, so their tab choice sticks across re-renders).
-  if (data && !activeCategory && data.categories?.[0]) {
-    setActiveCategory(data.categories[0]);
-  }
 
   if (!data) return null;
 
-  const {
-    title,
-    categories = [],
-    announcements = {},
-    items_per_page = 4,
-  } = data;
+  const { title } = data;
+  const current = pagination?.page ?? 1;
+  const lastPage = pagination?.last_page ?? 1;
 
-  const currentItems = announcements[activeCategory] || [];
-  const visibleItems = currentItems.slice(
-    currentIndex,
-    currentIndex + items_per_page,
-  );
+  const selectCategory = (cat) => {
+    setPickedCategory(cat);
+    setPage(1);
+  };
 
   return (
     // Markup mirrors the live-site IMPORTANT ANNOUNCEMENTS section.
@@ -77,10 +61,7 @@ function HomeANNOUNCEMENTS() {
             {categories.map((cat, index) => (
               <span
                 key={cat}
-                onClick={() => {
-                  setActiveCategory(cat);
-                  setCurrentIndex(0);
-                }}
+                onClick={() => selectCategory(cat)}
                 className={`cursor-pointer text-base sm:text-lg transition-colors px-2 ${
                   activeCategory === cat
                     ? "underline text-gray-800 font-semibold"
@@ -99,25 +80,23 @@ function HomeANNOUNCEMENTS() {
           {/* Slider arrows + VIEW ALL */}
           <div className="flex items-center space-x-3">
             <button
-              onClick={() =>
-                setCurrentIndex((p) => Math.max(p - items_per_page, 0))
-              }
-              disabled={currentIndex === 0}
+              onClick={() => setPage((p) => Math.max(p - 1, 1))}
+              disabled={current <= 1}
               aria-label="Previous"
               className="rounded-full border border-gray-400 p-2 hover:bg-gray-100 transition-colors disabled:opacity-40"
             >
               <ArrowLeft size={20} />
             </button>
             <button
-              onClick={() => setCurrentIndex((p) => p + items_per_page)}
-              disabled={currentIndex + items_per_page >= currentItems.length}
+              onClick={() => setPage((p) => p + 1)}
+              disabled={current >= lastPage}
               aria-label="Next"
               className="rounded-full border border-gray-500 p-2 hover:bg-gray-100 transition-colors disabled:opacity-40"
             >
               <ArrowRight size={20} />
             </button>
             <Link
-              to={`/announcements?tab=${encodeURIComponent(activeCategory)}`}
+              to={`/announcements?tab=${encodeURIComponent(activeCategory ?? "")}`}
               className="text-[#91288D] font-semibold text-sm ml-1 cursor-pointer hover:underline whitespace-nowrap"
             >
               VIEW ALL
@@ -127,9 +106,9 @@ function HomeANNOUNCEMENTS() {
 
         {/* Content — 4-up on desktop so a full page fills every column. */}
         <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-y-6 gap-x-4 pt-6 sm:pt-8">
-          {visibleItems.map((item, index) => (
+          {items.map((item, index) => (
             <ul
-              key={index}
+              key={`${current}-${index}`}
               className="text-[#555555] max-lg:border-b max-lg:pb-2 lg:border-r max-lg:border-gray-200 border-gray-300 last:border-b-0 sm:last:border-r-0 pr-6 pl-6 pb-4 sm:pb-0"
             >
               <a

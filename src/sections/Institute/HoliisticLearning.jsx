@@ -68,13 +68,23 @@ function HolisticInfrastructureSection({ data , college }) {
 
   const swiperRef = useRef(null);
 
+  // Dynamic section background from the backend (section_style.bg_color).
+  // Declared BEFORE the horizontal early-return below so BOTH layouts honour
+  // it. It used to be declared further down and was therefore only applied to
+  // the vertical layout, so a horizontal section's configured colour was
+  // silently ignored and the hardcoded .hlh-section background won instead.
+  const bgColor = data?.section_style?.bg_color;
+
   /* ===============================
      HORIZONTAL LAYOUT
   =============================== */
 
   if (layoutType === "horizontal") {
     return (
-      <div className="hlh-section">
+      <div
+        className="hlh-section"
+        style={bgColor ? { backgroundColor: bgColor } : undefined}
+      >
         <div className="hlh-container">
           {/* Header */}
           <div className="hlh-header">
@@ -190,9 +200,6 @@ function HolisticInfrastructureSection({ data , college }) {
 
   const activeItem =
     items.find((section) => section.id === activeId) || items[0] || {};
-
-  // Dynamic section background from the backend (section_style.bg_color).
-  const bgColor = data?.section_style?.bg_color;
 
   return (
     <div

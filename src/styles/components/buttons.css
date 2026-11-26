@@ -1,11 +1,16 @@
 /* ──────────────────────────────────────────────────────────────────────
-   Brand button gradient (AIHER)
+   Brand button fill (AIHER)
 
-   Every filled call-to-action on the site uses one gradient instead of a
-   flat brand fill:  teal → blue → purple, left to right. Hover collapses
-   it to solid brand purple with a soft drop shadow.
+   Every filled call-to-action on the site uses one flat brand purple,
+   #91288D. Hover deepens it and adds a soft drop shadow.
 
-   It is applied as `background-image`, NOT `background-color`, on purpose:
+   This used to be the teal → blue → purple "Adani gradient". It was
+   changed to the flat purple on request. Note that the brand sheet lists
+   the gradient as the LIGHT mode CTA and #91288D as the DARK mode CTA, so
+   the flat fill is now used in both modes — raise it with the brand owner
+   before treating this file as the reference.
+
+   It is still applied as `background-image`, NOT `background-color`:
    a background image paints OVER whatever background-color the element
    already has. That means the rule needs no !important and still wins for
 
@@ -20,8 +25,18 @@
    ────────────────────────────────────────────────────────────────────── */
 
 :root {
-    --btn-gradient: linear-gradient(90deg, #1DA1B4 0%, #2E57AA 45%, #91288D 100%);
-    --btn-gradient-hover: linear-gradient(90deg, #91288D 0%, #91288D 100%);
+    /* Flat brand purple. Written as a one-stop gradient rather than a plain
+       colour so it keeps being a background-IMAGE — that is what lets it
+       paint over the Tailwind/CMS background-colours listed below without
+       needing !important anywhere. */
+    --btn-gradient: linear-gradient(90deg, #91288D 0%, #91288D 100%);
+
+    /* Hover has to differ from the resting state or the button stops
+       responding visually, which the old gradient→purple hover gave for
+       free. #7B2278 is #91288D darkened ~15%; white label text clears
+       8.9:1 on it, comfortably above the 4.5:1 minimum. */
+    --btn-gradient-hover: linear-gradient(90deg, #7B2278 0%, #7B2278 100%);
+
     --btn-gradient-shadow: 0 6px 14px rgba(145, 40, 141, .25);
 }
 

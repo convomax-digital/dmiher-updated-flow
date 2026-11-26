@@ -174,46 +174,68 @@ function DepartmentsSubpage() {
             </h3>
 
             <div className="deptpage-heads-grid">
-              {heads.map((head, i) => (
-                <div key={i} className="deptpage-head">
-                  <SafeImage
-                    src={head.image}
-                    alt={head.name || "In-charge"}
-                    className="deptpage-hod-image"
-                  />
-                  <div className="deptpage-head-info">
-                    {head.name && (
-                      <p className="deptpage-head-name">{head.name}</p>
-                    )}
-                    {head.designation && (
-                      <p className="deptpage-head-desig">{head.designation}</p>
-                    )}
-                    {head.qualification && (
-                      <p className="deptpage-head-qual">
-                        <span className="deptpage-head-qual-label">
-                          Qualification:
-                        </span>{" "}
-                        {head.qualification}
-                      </p>
-                    )}
-                    {head.email && (
-                      <a
-                        href={`mailto:${head.email}`}
-                        className="deptpage-head-email"
-                      >
-                        {head.email}
-                      </a>
-                    )}
-                    {/* Legacy/CMS shape: a head may carry a `details` HTML
-                        blob instead of the discrete fields above. */}
-                    {!head.name && head.details && (
-                      <div className="deptpage-hod-details text-center sm:text-left">
-                        <RichTextRenderer html={head.details} />
-                      </div>
-                    )}
+              {heads.map((head, i) => {
+                // `details` is the rich-text field the dashboard's Head of
+                // Department editor actually writes. The discrete
+                // name/designation/qualification/email keys beside it are
+                // legacy duplicates that no form updates any more.
+                //
+                // This used to render `details` only when `name` was empty —
+                // and since every stored record carries both, `details` never
+                // rendered at all and edits made in the dashboard silently had
+                // no effect on the site. The editor now wins whenever it has
+                // content, and the old fields remain as the fallback for any
+                // record that has no `details` yet.
+                const details =
+                  typeof head.details === "string" ? head.details : "";
+                const hasDetails =
+                  details.replace(/<[^>]*>/g, "").trim() !== "" ||
+                  /<img\b/i.test(details);
+
+                return (
+                  <div key={i} className="deptpage-head">
+                    <SafeImage
+                      src={head.image}
+                      alt={head.name || "In-charge"}
+                      className="deptpage-hod-image"
+                    />
+                    <div className="deptpage-head-info">
+                      {hasDetails ? (
+                        <div className="deptpage-hod-details text-center sm:text-left">
+                          <RichTextRenderer html={details} />
+                        </div>
+                      ) : (
+                        <>
+                          {head.name && (
+                            <p className="deptpage-head-name">{head.name}</p>
+                          )}
+                          {head.designation && (
+                            <p className="deptpage-head-desig">
+                              {head.designation}
+                            </p>
+                          )}
+                          {head.qualification && (
+                            <p className="deptpage-head-qual">
+                              <span className="deptpage-head-qual-label">
+                                Qualification:
+                              </span>{" "}
+                              {head.qualification}
+                            </p>
+                          )}
+                          {head.email && (
+                            <a
+                              href={`mailto:${head.email}`}
+                              className="deptpage-head-email"
+                            >
+                              {head.email}
+                            </a>
+                          )}
+                        </>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         ) : (

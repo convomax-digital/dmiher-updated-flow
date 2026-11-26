@@ -1,102 +1,106 @@
-import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import api from "../config/api";
 import Seo from "../components/Seo";
+import Pagination from "../components/UI/Pagination";
+import useNotices from "../hooks/useNotices";
 
 /* VIEW ALL page for the home BULLETIN / IMPORTANT ANNOUNCEMENTS sections.
-   Reuses the same /bulletins and /announcements endpoints (now returning the
-   full per-category list) and mirrors the live-site TheBulletinFilterd layout:
-   heading + date filter + tabs + full vertical list. */
+   Mirrors the live-site TheBulletinFilterd layout: heading + date filter +
+   category tabs + institute tabs + vertical list + pagination.
 
-// "27th July 2025" -> Date. Ranges ("24th – 26th June 2025") use the start.
-const parseDate = (dateStr) => {
-  if (!dateStr) return new Date(0);
-  return new Date(
-    String(dateStr)
-      .replace(/(\d+)(st|nd|rd|th)/g, "$1")
-      .split("–")[0]
-      .trim()
-  );
-};
+   Server-side paging (15 per page). The date filter and sort used to run on
+   the client over the WHOLE category — which silently became "filter within
+   the current page" the moment paging arrived — so they are now API params
+   (sort / from / to) and the server does the work against the real `date`
+   column. The <select>, its four options and the date inputs are unchanged.
+
+   Tab, institute and page all live in the URL, so deep links, the browser
+   back button and a shared link all behave. The server echoes back
+   active_category / active_institute, so a bogus ?tab= or ?institute=
+   resolves to a real tab in one request rather than erroring. */
+
+const PER_PAGE = 15;
 
 const CONFIG = {
   bulletins: {
-    endpoint: "/bulletins",
-    queryKey: ["bulletins"],
-    sectionId: "home_BULLETIN_section",
     heading: "THE BULLETIN",
     bg: "bg-gray-200",
+    seoTitle: "The Bulletin | DMIHER",
   },
   announcements: {
-    endpoint: "/announcements",
-    queryKey: ["announcements"],
-    sectionId: "home_ANNOUNCEMENTS_section",
     heading: "IMPORTANT ANNOUNCEMENTS",
     bg: "bg-gray-100",
+    seoTitle: "Important Announcements | DMIHER",
   },
 };
 
 export default function NoticeViewAll({ type }) {
   const cfg = CONFIG[type] || CONFIG.bulletins;
   const [searchParams, setSearchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState("");
+
   const [filterType, setFilterType] = useState("all");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
 
-  // Shares react-query's cache with the home section (same key + endpoint).
-  const { data: responseData } = useQuery({
-    queryKey: cfg.queryKey,
-    queryFn: async () => (await api.get(cfg.endpoint)).data,
+  const urlTab = searchParams.get("tab") || undefined;
+  const urlInstitute = searchParams.get("institute") || undefined;
+  const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
+
+  // A custom range only applies once BOTH ends are set, matching the old
+  // client-side branch.
+  const rangeReady = filterType === "custom" && fromDate && toDate;
+
+  const {
+    data,
+    items,
+    tabs,
+    institutes,
+    activeCategory,
+    activeInstitute,
+    pagination,
+  } = useNotices({
+    type,
+    category: urlTab,
+    institute: urlInstitute,
+    page,
+    limit: PER_PAGE,
+    sort: filterType,
+    from: rangeReady ? fromDate : undefined,
+    to: rangeReady ? toDate : undefined,
   });
 
-  const section = Array.isArray(responseData)
-    ? responseData.find((s) => s.section_id === cfg.sectionId)
-    : responseData;
-  const data = section?.data;
+  /* ---- URL writers: every one of them resets paging to page 1 ---- */
 
-  // bulletins -> {tabs, content}; announcements -> {categories, announcements}
-  const tabs = data?.tabs || data?.categories || [];
-  const content = data?.content || data?.announcements || {};
+  const writeParams = (next) => {
+    const params = {};
+    const tab = next.tab ?? activeCategory;
+    if (tab) params.tab = tab;
+    const inst = next.institute ?? activeInstitute;
+    if (inst && inst !== "All") params.institute = inst;
+    if (next.page && next.page > 1) params.page = String(next.page);
+    setSearchParams(params);
+  };
 
-  const urlTab = searchParams.get("tab");
-  // Sync the active tab to ?tab= (or the first tab) once the data resolves.
-  if (data && !activeTab && tabs.length) {
-    setActiveTab(urlTab && tabs.includes(urlTab) ? urlTab : tabs[0]);
-  }
+  const changeTab = (tab) => writeParams({ tab, institute: "All", page: 1 });
+  const changeInstitute = (institute) => writeParams({ institute, page: 1 });
+  const changePage = (next) => writeParams({ page: next });
 
-  const items = content[activeTab] || [];
-
-  const filtered = useMemo(() => {
-    const list = [...items];
-    if (filterType === "latest") {
-      return list
-        .filter((i) => i.date)
-        .sort((a, b) => parseDate(b.date) - parseDate(a.date));
-    }
-    if (filterType === "recent") {
-      const cutoff = new Date();
-      cutoff.setDate(cutoff.getDate() - 30);
-      return list
-        .filter((i) => i.date && parseDate(i.date) >= cutoff)
-        .sort((a, b) => parseDate(b.date) - parseDate(a.date));
-    }
-    if (filterType === "custom" && fromDate && toDate) {
-      const start = new Date(fromDate);
-      const end = new Date(toDate);
-      end.setHours(23, 59, 59, 999);
-      return list.filter(
-        (i) => i.date && parseDate(i.date) >= start && parseDate(i.date) <= end
-      );
-    }
-    // "all" — keep API order (admin display_order), newest date first where present.
-    return list.sort((a, b) => parseDate(b.date) - parseDate(a.date));
-  }, [items, filterType, fromDate, toDate]);
-
-  const changeTab = (t) => {
-    setActiveTab(t);
-    setSearchParams({ tab: t });
+  // A filter change can shrink the result set below the current page, so
+  // always go back to page 1 — same reason tab changes do.
+  const resetToFirstPage = () => {
+    if (page !== 1) writeParams({ page: 1 });
+  };
+  const changeFilterType = (value) => {
+    setFilterType(value);
+    resetToFirstPage();
+  };
+  const changeFromDate = (value) => {
+    setFromDate(value);
+    resetToFirstPage();
+  };
+  const changeToDate = (value) => {
+    setToDate(value);
+    resetToFirstPage();
   };
 
   if (!data) return <div className="min-h-[60vh]" />;
@@ -104,13 +108,7 @@ export default function NoticeViewAll({ type }) {
   return (
     <div className={`py-10 px-5 ${cfg.bg} text-gray-500 min-h-[60vh]`}>
       {/* Per-page head tags so this page never inherits another page's meta. */}
-      <Seo
-        title={
-          type === "announcements"
-            ? "Important Announcements | DMIHER"
-            : "The Bulletin | DMIHER"
-        }
-      />
+      <Seo title={cfg.seoTitle} />
       <div className="container">
         {/* Header + filter */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -126,7 +124,7 @@ export default function NoticeViewAll({ type }) {
           <div className="flex items-center gap-2 flex-wrap">
             <select
               value={filterType}
-              onChange={(e) => setFilterType(e.target.value)}
+              onChange={(e) => changeFilterType(e.target.value)}
               className="border border-gray-400 rounded px-3 py-1 text-sm bg-white"
             >
               <option value="all">All</option>
@@ -140,14 +138,14 @@ export default function NoticeViewAll({ type }) {
                 <input
                   type="date"
                   value={fromDate}
-                  onChange={(e) => setFromDate(e.target.value)}
+                  onChange={(e) => changeFromDate(e.target.value)}
                   className="border border-gray-400 rounded px-2 py-1 text-sm"
                 />
                 <span className="text-sm text-gray-600">to</span>
                 <input
                   type="date"
                   value={toDate}
-                  onChange={(e) => setToDate(e.target.value)}
+                  onChange={(e) => changeToDate(e.target.value)}
                   className="border border-gray-400 rounded px-2 py-1 text-sm"
                 />
               </>
@@ -155,14 +153,14 @@ export default function NoticeViewAll({ type }) {
           </div>
         </div>
 
-        {/* Tabs */}
+        {/* Category tabs */}
         <div className="flex justify-center mt-6 gap-4 flex-wrap">
           {tabs.map((tab, index) => (
             <button
               key={tab}
               onClick={() => changeTab(tab)}
               className={`text-base md:text-xl whitespace-nowrap ${
-                activeTab === tab
+                activeCategory === tab
                   ? "underline text-gray-800 font-semibold"
                   : "hover:text-gray-400"
               } ${index < tabs.length - 1 ? "border-r-2 border-gray-500 pr-4" : ""}`}
@@ -172,16 +170,47 @@ export default function NoticeViewAll({ type }) {
           ))}
         </div>
 
-        {/* Full list */}
-        {filtered.length === 0 ? (
+        {/* Institute tabs — API-driven, so only institutes that actually have
+            records in the active category appear, and nothing is hardcoded
+            here. Absent entirely for categories with no institute data. */}
+        {institutes.length > 0 && (
+          <div className="flex flex-wrap justify-center gap-3 mt-6">
+            {institutes.map((inst) => (
+              <button
+                key={inst.code}
+                onClick={() => changeInstitute(inst.code)}
+                title={`${inst.label} (${inst.count})`}
+                className={`px-4 py-2 border text-sm transition-colors ${
+                  activeInstitute === inst.code
+                    ? "bg-[#91288D] text-white border-[#91288D]"
+                    : "bg-white text-gray-600 border-gray-400 hover:bg-gray-50"
+                }`}
+              >
+                {inst.label}
+                <span
+                  className={
+                    activeInstitute === inst.code
+                      ? "ml-1 opacity-80"
+                      : "ml-1 text-gray-400"
+                  }
+                >
+                  ({inst.count})
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* List */}
+        {items.length === 0 ? (
           <div className="text-center py-12 text-lg text-gray-500">
-            No {activeTab} available
+            No {activeCategory} available
           </div>
         ) : (
           <div className="flex flex-col gap-3 pt-8">
-            {filtered.map((item, index) => (
+            {items.map((item, index) => (
               <div
-                key={index}
+                key={`${page}-${index}`}
                 className="relative pb-3 pr-3 last:after:hidden after:content-[''] after:absolute after:bottom-0 after:left-0 after:h-[1px] after:w-full after:bg-gray-400"
               >
                 {item.url ? (
@@ -212,6 +241,16 @@ export default function NoticeViewAll({ type }) {
               </div>
             ))}
           </div>
+        )}
+
+        {/* Pagination — hides itself when there is only one page. */}
+        {pagination && (
+          <Pagination
+            page={pagination.page}
+            lastPage={pagination.last_page}
+            onChange={changePage}
+            ariaLabel={`${cfg.heading} pagination`}
+          />
         )}
       </div>
     </div>
