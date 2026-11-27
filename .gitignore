@@ -31,3 +31,6 @@ dist-ssr
 
 # Security reports
 SECURITY_ASSESSMENT_REPORT.docx
+_exports/
+_scratch/
+_tools/
