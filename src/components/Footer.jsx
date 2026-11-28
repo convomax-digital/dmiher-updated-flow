@@ -80,7 +80,36 @@ const SOCIAL_ICONS = {
       <path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.546 12 3.546 12 3.546s-7.505 0-9.377.504A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.504 9.376.504 9.376.504s7.505 0 9.377-.504a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
     </svg>
   ),
+  // X (formerly Twitter). Added because the CMS has an X entry with a link but
+  // no uploaded icon, so it was being dropped from the footer entirely.
+  // "twitter" is aliased so an older CMS label still resolves.
+  x: (
+    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  ),
 };
+SOCIAL_ICONS.twitter = SOCIAL_ICONS.x;
+
+/* ===== Social icon resolution =====
+   An item can carry EITHER an uploaded icon file (the API now returns it as a
+   ready `/api/file/...` URL) OR nothing at all, in which case we fall back to
+   the built-in SVG matched on the item's title.
+
+   Uploaded icons win, because choosing one in the CMS is an explicit act.
+   Previously the lookup was SOCIAL_ICONS[item.icon], which could never match
+   once `icon` held a path, so every social rendered as a broken <img>. */
+const socialSvg = (item) => {
+  const byIcon = item?.icon ? SOCIAL_ICONS[String(item.icon).toLowerCase()] : null;
+  if (byIcon) return byIcon;
+  if (item?.icon) return null; // an uploaded file — render it as an <img>
+  return SOCIAL_ICONS[String(item?.title || "").toLowerCase()] || null;
+};
+
+/* Keep an item only if it can actually render something: a link plus either an
+   icon or a built-in SVG for its title. */
+const hasSocialIcon = (item) =>
+  Boolean(item?.slug) && Boolean(item?.icon || socialSvg(item));
 
 /* ===== Helper: extract groups from a column (new format) ===== */
 const extractGroups = (col) => {
@@ -131,7 +160,7 @@ const Footer = () => {
         col3Groups: extractGroups(col3),
         col4Groups: extractGroups(col4),
         // Bottom: social media
-        socials: bottom.items?.filter((i) => i.icon && i.slug) || [],
+        socials: bottom.items?.filter(hasSocialIcon) || [],
         copyright: bottom.items?.find((i) => !i.icon)?.description || "",
       };
     }
@@ -147,7 +176,15 @@ const Footer = () => {
       emailValue:
         col1["Email"]?.items?.find((i) => i.description)?.description?.trim() ||
         "",
-      socials: col1["Email"]?.items?.filter((i) => i.icon && i.slug) || [],
+      // Social icons live under their own "Social Media" parent menu, so they
+      // are managed separately from the Email block they render beneath.
+      // The Email fallback keeps older data working, where the icons were
+      // filed under Email because no Social Media group existed yet.
+      socials: (
+        col1["Social Media"]?.items ||
+        col1["Email"]?.items ||
+        []
+      ).filter(hasSocialIcon),
       programs: col2["Programs"] || {},
       terms: col2["Terms & Conditions"] || {},
       colleges: col3["College"] || {},
@@ -166,7 +203,12 @@ const Footer = () => {
         <div className="footer-col">
           {footer.logo && (
             <img
-              src={footer.logo}
+              // resolveImage() like every other backend image here. The raw
+              // value can carry whatever host rendered it — during SSR that is
+              // "http://localhost" with NO PORT, which 404s in the browser and
+              // left the footer logo permanently broken while the navbar logo
+              // (fetched client-side) worked.
+              src={resolveImage(footer.logo)}
               alt="Logo"
               className="footer-logo footer-logo-mobile"
             />
@@ -187,8 +229,7 @@ const Footer = () => {
           {footer.socials?.length > 0 && (
             <div className="footer-socials footer-socials-mobile mt-4">
               {footer.socials.map((item, index) => {
-                const iconName = item.icon?.toLowerCase();
-                const svg = SOCIAL_ICONS[iconName];
+                const svg = socialSvg(item);
                 return (
                   <a
                     key={`social-${item.id || index}`}
@@ -219,7 +260,9 @@ const Footer = () => {
       <div className="footer-col">
         {footer.logo && (
           <img
-            src={footer.logo}
+            // See the note on the other footer logo above — resolveImage()
+            // normalises the host so an SSR-generated URL still loads.
+            src={resolveImage(footer.logo)}
             alt="Logo"
             className="footer-logo footer-logo-mobile"
           />
@@ -250,8 +293,7 @@ const Footer = () => {
         {footer.socials.length > 0 && (
           <div className="footer-socials footer-socials-mobile">
             {footer.socials.map((item, index) => {
-              const iconName = item.icon?.toLowerCase();
-              const svg = SOCIAL_ICONS[iconName];
+              const svg = socialSvg(item);
               return (
                 <a
                   key={`social-${item.id || index}`}
@@ -407,8 +449,7 @@ const Footer = () => {
     return (
       <div className="footer-socials-row">
         {footer.socials.map((item, index) => {
-          const iconName = item.icon?.toLowerCase();
-          const svg = SOCIAL_ICONS[iconName];
+          const svg = socialSvg(item);
 
           return (
             <a

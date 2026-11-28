@@ -93,7 +93,7 @@ const Navbar = () => {
     <div className="navbar">
       <div className="navbar-inner">
         {/* ================= LOGO ================= */}
-        <Link to="/">
+        <Link to="/" className="navbar-logo-link">
           {logo?.image && (
             <img
               src={logo.image}

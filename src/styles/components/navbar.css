@@ -25,8 +25,24 @@
         /* h-auto + object-contain: the logo (icon + wordmark in one line)
            always keeps its own aspect ratio — it can never be squashed
            into two visual rows or stretched, whatever size the uploaded
-           artwork is. max-h keeps it inside the 100px header bar. */
-        @apply w-[200px] h-auto max-h-[88px] object-contain;
+           artwork is.
+
+           SIZE IS DELIBERATELY MATCHED TO THE FOOTER LOGO (w-52 = 208px,
+           see .footer-logo-mobile in footer.css) so the same mark reads at
+           the same size in the header and the footer. Keep the two in sync.
+
+           max-h clears 208px / (1600:706 ratio) = 91.8px so it never clamps
+           the width, and still fits inside the 101px bar. */
+        @apply w-52 h-auto max-h-[92px] object-contain;
+    }
+
+    .navbar-logo-link {
+        /* The ANCHOR is the flex item of .navbar-inner, not the <img>, and
+           .navbar-desktop carries w-full — so the anchor was being squeezed
+           and Tailwind preflight's `img { max-width: 100% }` dragged the logo
+           down with it (~162px at 1024px wide, vs the footer's 208px).
+           shrink-0 here is what actually holds the logo at its real size. */
+        @apply shrink-0;
     }
 
     .navbar-desktop {
