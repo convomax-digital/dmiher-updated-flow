@@ -2039,12 +2039,19 @@
     @apply mt-5 pb-10 flex flex-col gap-4 flex-wrap;
 }
 
+/* The shared button theme (styles/components/buttons.css) lists
+   .iqac-report-btn as a brand-filled CTA and paints it with the purple
+   --btn-gradient. The old `bg-sky-200 text-[#91288D]` pair therefore rendered
+   purple text on a purple fill — the label was invisible. Fill and label now
+   agree: brand purple with white content, resting and on hover. */
 .iqac-report-btn {
-    @apply flex items-center gap-2 bg-sky-200 text-[#91288D] hover:bg-[#91288D] hover:text-white px-6 py-3 rounded-md shadow-md transition hover:scale-105 w-[150px];
+    @apply flex items-center gap-2 bg-[#91288D] text-white hover:text-white px-6 py-3 rounded-md shadow-md transition hover:scale-105 w-[150px];
 }
 
+/* Only ever used inside .iqac-report-btn (IQACButtons.jsx), so the icon
+   follows the label colour. */
 .iqac-icon {
-    @apply w-5 h-5 text-[#1A3C73];
+    @apply w-5 h-5 text-white;
 }
 
 .iqac-minutes-popup-btn {

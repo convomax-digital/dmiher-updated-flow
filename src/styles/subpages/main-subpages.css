@@ -1202,6 +1202,15 @@
     @apply text-[#91288D] hover:underline break-all;
 }
 
+/* ---- Faculty count ---- */
+.deptpage-faculty-card {
+    @apply bg-white rounded-xl shadow p-8 mt-6;
+}
+
+.deptpage-faculty-text {
+    @apply text-2xl font-bold text-gray-800;
+}
+
 /* ---- Programs section ---- */
 .deptpage-programs-card {
     @apply bg-white rounded-xl shadow p-8 mt-6;

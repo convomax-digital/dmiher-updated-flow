@@ -83,10 +83,19 @@ export default function CTAButtons({ data, pageSlug, college }) {
     // Link can arrive as `link`, `url`, or `pdf` (CMS uses all three).
     const rawLink = btn.link || btn.url || btn.pdf || "";
 
-    const isExternal =
-      btn.tab_type === "url" ||
-      btn.tab_type === "downloaded" ||
-      (typeof rawLink === "string" && rawLink.startsWith("http"));
+    // "Custom Url" in the CMS accepts BOTH shapes:
+    //   https://example.com  -> another site, opens in a new tab
+    //   /alumni              -> a path on THIS site, so it must stay an
+    //                           in-app route (same tab, no page reload)
+    //
+    // So decide from the link itself, not from tab_type. Keying off
+    // `tab_type === "url"` made every custom link external, which turned
+    // "/alumni" into a new-tab full page load instead of a router navigation.
+    const isAbsoluteUrl =
+      typeof rawLink === "string" &&
+      /^(https?:\/\/|\/\/|mailto:|tel:)/i.test(rawLink);
+
+    const isExternal = btn.tab_type === "downloaded" || isAbsoluteUrl;
 
     const path =
       rawLink && rawLink !== "#"

@@ -84,6 +84,7 @@
 // }
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Link } from "react-router-dom";
 import { FileText } from "lucide-react";
 
 // Columns-per-row coming from the backend (layout.columns), mirrors the
@@ -95,7 +96,7 @@ const COL_MAP = {
   4: "md:grid-cols-4",
 };
 
-const ProgramsAnnouncements = ({ data }) => {
+const ProgramsAnnouncements = ({ data, pageSlug, college }) => {
   if (!data) return null;
 
   const heading = data?.header?.heading;
@@ -111,11 +112,32 @@ const ProgramsAnnouncements = ({ data }) => {
   const [popupTitle, setPopupTitle] = useState("");
   const [showPopup, setShowPopup] = useState(false);
 
+  // Institute micro-page CTAs resolve to `/{pageSlug}/{cta_key}`, the same
+  // route the Button Section uses. pageSlug carries the full current path
+  // (e.g. "research/publications"), so nested pages keep every segment.
+  const baseSlug = pageSlug || college || "";
+
   // Accept schema (snake_case) and legacy (Title Case) action keys.
   const isDirect = (card) =>
     card.tab_type === "direct_pdf" || card.action_type === "Direct PDF";
   const isPopup = (card) =>
     card.tab_type === "popup_pdf" || card.action_type === "Popup PDFs";
+
+  /**
+   * Micro-page card: Action Type = "button" in the CMS, with the target in
+   * card.cta[0] = { cta_key, has_micro_page }. Returns the route to open, or
+   * null when this card is not a page link.
+   *
+   * This is what was missing: the card rendered, but nothing was wired to the
+   * `button` action, so clicking it did nothing while Direct/Popup PDF worked.
+   */
+  const microPathOf = (card) => {
+    if (!(card.tab_type === "button" || card.action_type === "Page")) return null;
+    const cta = Array.isArray(card.cta) ? card.cta[0] : card.cta || null;
+    const key = cta?.cta_key;
+    if (!key) return null;
+    return baseSlug ? `/${baseSlug}/${key}` : `/${key}`;
+  };
 
   // Schema stores `pdf` as a repeatable group [{label, pdf}, ...]; legacy data
   // stores `pdf` as a single URL string. Normalize to [{name, link}, ...].
@@ -161,16 +183,37 @@ const ProgramsAnnouncements = ({ data }) => {
           )}
 
           <div className={`grid grid-cols-1 ${colClass} gap-6 w-full`}>
-            {cards.map((card, index) => (
-              <button
-                key={index}
-                onClick={() => handleClick(card)}
-                className="announce-btn"
-              >
-                <FileText className="text-[#91288D] w-6 h-6 min-w-6" />
-                <div className="announce-btn-text">{card.title}</div>
-              </button>
-            ))}
+            {cards.map((card, index) => {
+              const inner = (
+                <>
+                  <FileText className="text-[#91288D] w-6 h-6 min-w-6" />
+                  <div className="announce-btn-text">{card.title}</div>
+                </>
+              );
+
+              // A page link is a real <Link>, not a button, so it behaves like
+              // a link should: middle-click / "open in new tab" / hover
+              // preview all work, and it is announced as a link.
+              const microPath = microPathOf(card);
+              if (microPath) {
+                return (
+                  <Link key={index} to={microPath} className="announce-btn">
+                    {inner}
+                  </Link>
+                );
+              }
+
+              return (
+                <button
+                  key={index}
+                  type="button"
+                  onClick={() => handleClick(card)}
+                  className="announce-btn"
+                >
+                  {inner}
+                </button>
+              );
+            })}
           </div>
         </section>
       </div>

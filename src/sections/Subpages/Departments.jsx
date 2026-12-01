@@ -263,6 +263,16 @@ function DepartmentsSubpage() {
           )
         )}
 
+        {/* Number of faculty members — some institutes (e.g. SRMMCON)
+            publish a headcount instead of a per-person staff table. */}
+        {String(currentDept.faculty_members ?? "").trim() !== "" && (
+          <div className="deptpage-faculty-card">
+            <p className="deptpage-faculty-text">
+              Number of Faculty Members: {String(currentDept.faculty_members).trim()}
+            </p>
+          </div>
+        )}
+
         {/* Programs offered by the department */}
         {programsList.length > 0 && (
           <div className="deptpage-programs-card">

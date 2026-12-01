@@ -227,6 +227,141 @@ const BlockRenderer = ({ block }) => {
       );
     }
 
+    /* Video + Content — same two-column layout as image-content, but the
+       media side is either a YouTube embed or an uploaded video file. The
+       CMS stores both in one `video` prop, so the shape of the value picks
+       the player. */
+    case "video-content": {
+      const isRight = p.layout === "right";
+      const vidW = parseInt(p.videoWidth || "50", 10);
+      const contentW = parseInt(p.contentWidth || String(100 - vidW), 10);
+      const vMap = { top: "flex-start", center: "center", bottom: "flex-end" };
+      const src = p.video || "";
+      const isYouTube = /youtu(\.be|be\.com)/i.test(src);
+      const ytId = isYouTube
+        ? src.match(
+            /(?:youtu\.be\/|v=|\/embed\/|\/shorts\/)([a-zA-Z0-9_-]{11})/
+          )?.[1] || ""
+        : "";
+
+      // Autoplay is only allowed by browsers when the video is muted, so
+      // force muted on rather than letting it silently fail to start.
+      const muted = p.autoplay ? true : p.muted !== false;
+
+      return (
+        <div
+          style={{
+            display: "flex",
+            gap: "2rem",
+            alignItems: vMap[p.verticalAlign] || "center",
+            flexDirection: isRight ? "row-reverse" : "row",
+            margin: "1.5rem 0",
+            flexWrap: "wrap",
+          }}
+        >
+          <div style={{ flex: `0 0 calc(${vidW}% - 1rem)`, minWidth: "200px" }}>
+            {!src ? null : isYouTube ? (
+              <div
+                style={{
+                  position: "relative",
+                  paddingBottom: "56.25%",
+                  height: 0,
+                  overflow: "hidden",
+                  borderRadius: "8px",
+                }}
+              >
+                <iframe
+                  src={`https://www.youtube.com/embed/${ytId}${
+                    p.autoplay ? "?autoplay=1&mute=1" : ""
+                  }`}
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    width: "100%",
+                    height: "100%",
+                    border: 0,
+                  }}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  title={p.heading || "Video"}
+                />
+              </div>
+            ) : (
+              <video
+                src={src}
+                poster={p.poster || undefined}
+                controls={p.controls !== false}
+                autoPlay={!!p.autoplay}
+                loop={!!p.loop}
+                muted={muted}
+                playsInline
+                preload="metadata"
+                style={{
+                  width: "100%",
+                  borderRadius: "8px",
+                  background: "#000",
+                  display: "block",
+                }}
+              />
+            )}
+          </div>
+          <div
+            style={{
+              flex: `0 0 calc(${contentW}% - 1rem)`,
+              minWidth: "200px",
+              textAlign: p.textAlign || "left",
+            }}
+          >
+            {p.heading && (
+              <h3
+                style={{
+                  fontSize: `${p.headingSize || 24}px`,
+                  fontWeight: p.headingWeight || 700,
+                  color: p.headingColor || "#0E2446",
+                  marginBottom: "0.75rem",
+                }}
+              >
+                {p.heading}
+              </h3>
+            )}
+            {p.description && (
+              <p
+                style={{
+                  color: p.descColor || "#555",
+                  fontSize: `${p.descSize || 16}px`,
+                  fontWeight: p.descWeight || "400",
+                  lineHeight: p.descLineHeight || 1.8,
+                  fontStyle: p.descItalic ? "italic" : "normal",
+                  textDecoration: p.descUnderline ? "underline" : "none",
+                }}
+              >
+                {p.description}
+              </p>
+            )}
+            {p.buttonText && (
+              <a
+                href={p.buttonLink || "#"}
+                style={{
+                  display: "inline-block",
+                  marginTop: "1rem",
+                  padding: "0.6rem 1.5rem",
+                  background: "#0E2446",
+                  color: "#fff",
+                  borderRadius: "6px",
+                  textDecoration: "none",
+                  fontWeight: 600,
+                  fontSize: "0.9rem",
+                }}
+              >
+                {p.buttonText}
+              </a>
+            )}
+          </div>
+        </div>
+      );
+    }
+
     case "button": {
       const baseStyle = {
         display: "inline-block",

@@ -92,7 +92,9 @@ export default function ClinicalResearch({ data = {} }) {
           <div className="max-w-4xl mx-auto">
             <h1 className="text-5xl font-bold mb-6 leading-tight">
               {get(hero, "heading")}{" "}
-              <span className="text-[#91288D]">{get(hero, "highlighted_text")}</span>
+              {/* The hero sits on the dark navy gradient, where the brand
+                  purple reads almost black — keep the highlight white. */}
+              <span className="text-white">{get(hero, "highlighted_text")}</span>
             </h1>
             {get(hero, "description") && (
               <p className="text-xl leading-relaxed opacity-90">{hero.description}</p>
@@ -102,7 +104,7 @@ export default function ClinicalResearch({ data = {} }) {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
                 {heroStats.slice(0, 3).map((s, i) => (
                   <div key={i} className="bg-white/10 backdrop-blur-sm rounded-lg p-6 hover:bg-white/20 transition-all">
-                    <div className="text-3xl font-bold text-[#91288D]">{s.value}</div>
+                    <div className="text-3xl font-bold text-white">{s.value}</div>
                     <div className="text-sm opacity-90">{s.label}</div>
                   </div>
                 ))}
@@ -112,7 +114,7 @@ export default function ClinicalResearch({ data = {} }) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6">
                 {heroStats.slice(3).map((s, i) => (
                   <div key={i} className="bg-white/10 backdrop-blur-sm rounded-lg p-6 hover:bg-white/20 transition-all">
-                    <div className="text-3xl font-bold text-[#91288D]">{s.value}</div>
+                    <div className="text-3xl font-bold text-white">{s.value}</div>
                     <div className="text-sm opacity-90">{s.label}</div>
                   </div>
                 ))}
@@ -279,14 +281,15 @@ export default function ClinicalResearch({ data = {} }) {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
               <div>
                 <div className="flex items-center space-x-3 mb-6">
-                  <Target className="h-8 w-8 text-[#91288D]" />
+                  {/* Dark navy section (text-white) — purple reads as black here. */}
+                  <Target className="h-8 w-8 text-white" />
                   <h2 className="text-3xl font-bold">{get(vision, "heading", "Our Vision")}</h2>
                 </div>
                 <p className="text-lg leading-relaxed opacity-90">{get(vision, "description")}</p>
               </div>
               <div>
                 <div className="flex items-center space-x-3 mb-6">
-                  <Heart className="h-8 w-8 text-[#91288D]" />
+                  <Heart className="h-8 w-8 text-white" />
                   <h2 className="text-3xl font-bold">{get(mission, "heading", "Our Mission")}</h2>
                 </div>
                 <ul className="space-y-4">

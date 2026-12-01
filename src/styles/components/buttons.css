@@ -42,15 +42,25 @@
 
 /* Filled CTAs written inline in JSX as Tailwind arbitrary values.
    Scoped to a/button so brand-coloured cards, bars and section panels
-   keep their flat fill. */
-a[class*="bg-[#91288D]"],
-button[class*="bg-[#91288D]"],
-a[class*="bg-[#91288d]"],
-button[class*="bg-[#91288d]"],
-a[class*="bg-[#132F5C]"],
-button[class*="bg-[#132F5C]"],
-a[class*="bg-[#132f5c]"],
-button[class*="bg-[#132f5c]"],
+   keep their flat fill.
+
+   The :not() guards are essential. [class*="bg-[#91288D]"] is a plain
+   substring test, so it ALSO matches a variant utility such as
+   "hover:bg-[#91288D]" or "group-hover:bg-[#132F5C]" — which painted the
+   brand gradient on buttons that are only meant to turn purple on hover
+   (e.g. the light-grey "View Certificate" buttons on
+   /iqac/accreditations-recognitions, which on aiher.edu.in rest on
+   bg-gray-100). Every Tailwind variant puts a ":" immediately before the
+   utility, so excluding ":bg-[#…]" keeps the bare utility and drops every
+   variant form. */
+a[class*="bg-[#91288D]"]:not([class*=":bg-[#91288D]"]),
+button[class*="bg-[#91288D]"]:not([class*=":bg-[#91288D]"]),
+a[class*="bg-[#91288d]"]:not([class*=":bg-[#91288d]"]),
+button[class*="bg-[#91288d]"]:not([class*=":bg-[#91288d]"]),
+a[class*="bg-[#132F5C]"]:not([class*=":bg-[#132F5C]"]),
+button[class*="bg-[#132F5C]"]:not([class*=":bg-[#132F5C]"]),
+a[class*="bg-[#132f5c]"]:not([class*=":bg-[#132f5c]"]),
+button[class*="bg-[#132f5c]"]:not([class*=":bg-[#132f5c]"]),
 
 /* The same treatment, for the buttons that get their fill from a named
    class in one of the section stylesheets. */
@@ -103,14 +113,17 @@ button[class*="bg-[#132f5c]"],
     transition: background-image .3s, box-shadow .3s;
 }
 
-a[class*="bg-[#91288D]"]:hover,
-button[class*="bg-[#91288D]"]:hover,
-a[class*="bg-[#91288d]"]:hover,
-button[class*="bg-[#91288d]"]:hover,
-a[class*="bg-[#132F5C]"]:hover,
-button[class*="bg-[#132F5C]"]:hover,
-a[class*="bg-[#132f5c]"]:hover,
-button[class*="bg-[#132f5c]"]:hover,
+/* Same :not() guard as the resting block above — an element whose only
+   brand class is "hover:bg-[#…]" already gets that colour from Tailwind on
+   hover, so the theme must not override it with its own hover gradient. */
+a[class*="bg-[#91288D]"]:not([class*=":bg-[#91288D]"]):hover,
+button[class*="bg-[#91288D]"]:not([class*=":bg-[#91288D]"]):hover,
+a[class*="bg-[#91288d]"]:not([class*=":bg-[#91288d]"]):hover,
+button[class*="bg-[#91288d]"]:not([class*=":bg-[#91288d]"]):hover,
+a[class*="bg-[#132F5C]"]:not([class*=":bg-[#132F5C]"]):hover,
+button[class*="bg-[#132F5C]"]:not([class*=":bg-[#132F5C]"]):hover,
+a[class*="bg-[#132f5c]"]:not([class*=":bg-[#132f5c]"]):hover,
+button[class*="bg-[#132f5c]"]:not([class*=":bg-[#132f5c]"]):hover,
 .btn-adani-cta:hover,
 .btn-adani-cta:focus-visible,
 .btn-primary:hover,

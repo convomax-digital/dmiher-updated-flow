@@ -50,14 +50,16 @@ const ICON_MAP = {
 const resolveIcon = (name) => ICON_MAP[name] || Award;
 
 // Deterministic badge colour per country so the globe chips stay varied for
-// any admin-defined location set (no hard-coded country names).
+// any admin-defined location set (no hard-coded country names). The shades are
+// drawn from the site palette (brand purple / navy and their secondaries) so
+// the chips read as part of the theme instead of a generic rainbow.
 const BADGE_COLORS = [
-  "bg-blue-100 text-blue-600",
-  "bg-orange-100 text-orange-600",
-  "bg-red-100 text-red-600",
-  "bg-green-100 text-green-600",
-  "bg-purple-100 text-purple-600",
-  "bg-teal-100 text-teal-600",
+  "bg-[#91288D]/10 text-[#91288D]",
+  "bg-[#132F5C]/10 text-[#132F5C]",
+  "bg-[#2E57AA]/10 text-[#2E57AA]",
+  "bg-[#7B2278]/10 text-[#7B2278]",
+  "bg-[#91288D]/20 text-[#7B2278]",
+  "bg-[#132F5C]/20 text-[#1A3C73]",
 ];
 const colorFor = (key) => {
   const s = String(key || "");
@@ -124,9 +126,11 @@ function HigherEducationPlacement({ data: propData, college, pageSlug: propPageS
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
+    <div className="min-h-screen bg-gray-50">
       {/* ============ HERO STATS ============ */}
-      <section className="py-16 bg-[#132F5C]">
+      {/* Flat brand purple. White text clears 7.26:1 on it, so the heading and
+          stat cards stay readable. */}
+      <section className="py-16 bg-[#91288D]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             {hero.heading && (
@@ -135,7 +139,7 @@ function HigherEducationPlacement({ data: propData, college, pageSlug: propPageS
               </h2>
             )}
             {hero.subtitle && (
-              <p className="text-xl text-blue-100 max-w-3xl mx-auto">
+              <p className="text-xl text-white/80 max-w-3xl mx-auto">
                 {hero.subtitle}
               </p>
             )}
@@ -154,7 +158,7 @@ function HigherEducationPlacement({ data: propData, college, pageSlug: propPageS
                     <div className="text-3xl font-bold text-white mb-2">
                       {stat.value}
                     </div>
-                    <div className="text-blue-100">{stat.label}</div>
+                    <div className="text-white/80">{stat.label}</div>
                   </div>
                 );
               })}
@@ -178,7 +182,7 @@ function HigherEducationPlacement({ data: propData, college, pageSlug: propPageS
                 return (
                   <div
                     key={i}
-                    className="w-40 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-6 text-center border border-blue-100 hover:shadow-lg transition-all duration-300"
+                    className="w-40 bg-gradient-to-br from-[#132F5C]/5 to-[#91288D]/5 rounded-xl p-6 text-center border border-gray-200 hover:shadow-lg transition-all duration-300"
                   >
                     <Icon className="h-8 w-8 text-[#132F5C] mx-auto mb-3" />
                     <div className="text-2xl font-bold text-[#132F5C] mb-1">
@@ -196,7 +200,7 @@ function HigherEducationPlacement({ data: propData, college, pageSlug: propPageS
       )}
 
       {/* ============ FILTER + STUDENT CARDS ============ */}
-      <section className="py-16 bg-gradient-to-br from-gray-50 to-blue-50">
+      <section className="py-16 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             {students_header.heading && (
@@ -221,7 +225,7 @@ function HigherEducationPlacement({ data: propData, college, pageSlug: propPageS
                     setSelectedCountry(e.target.value);
                     setExpandedCard(null);
                   }}
-                  className="appearance-none bg-white border border-gray-300 rounded-xl px-6 py-3 pr-10 text-gray-700 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-sm cursor-pointer"
+                  className="appearance-none bg-white border border-gray-300 rounded-xl px-6 py-3 pr-10 text-gray-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#91288D] focus:border-transparent shadow-sm cursor-pointer"
                 >
                   <option value="all">All Countries</option>
                   {locations.map((loc) => (
@@ -245,7 +249,7 @@ function HigherEducationPlacement({ data: propData, college, pageSlug: propPageS
                   <div
                     key={key}
                     className={`bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 cursor-pointer transform hover:-translate-y-1 ${
-                      expanded ? "ring-2 ring-blue-500" : ""
+                      expanded ? "ring-2 ring-[#91288D]" : ""
                     }`}
                     onClick={() => setExpandedCard(expanded ? null : key)}
                   >
@@ -274,7 +278,7 @@ function HigherEducationPlacement({ data: propData, college, pageSlug: propPageS
                       <div className="space-y-3">
                         {student.program && (
                           <div className="flex items-start">
-                            <BookOpen className="h-5 w-5 text-blue-600 mt-0.5 mr-3 flex-shrink-0" />
+                            <BookOpen className="h-5 w-5 text-[#132F5C] mt-0.5 mr-3 flex-shrink-0" />
                             <div>
                               <div className="text-sm font-medium text-gray-900 mb-1">
                                 Program
@@ -292,7 +296,7 @@ function HigherEducationPlacement({ data: propData, college, pageSlug: propPageS
 
                         {student.institution && (
                           <div className="flex items-center">
-                            <Building className="h-5 w-5 text-green-600 mr-3 flex-shrink-0" />
+                            <Building className="h-5 w-5 text-[#132F5C] mr-3 flex-shrink-0" />
                             <div>
                               <div className="text-sm font-medium text-gray-900 mb-1">
                                 Institution
@@ -306,7 +310,7 @@ function HigherEducationPlacement({ data: propData, college, pageSlug: propPageS
 
                         {student.country_id && (
                           <div className="flex items-center">
-                            <MapPin className="h-5 w-5 text-purple-600 mr-3 flex-shrink-0" />
+                            <MapPin className="h-5 w-5 text-[#91288D] mr-3 flex-shrink-0" />
                             <div>
                               <div className="text-sm font-medium text-gray-900 mb-1">
                                 Location
@@ -320,8 +324,8 @@ function HigherEducationPlacement({ data: propData, college, pageSlug: propPageS
                       </div>
                     </div>
 
-                    <div className="bg-gradient-to-r from-blue-50 to-indigo-50 px-6 py-3 border-t border-gray-100">
-                      <div className="flex items-center justify-center text-sm text-blue-700 font-medium">
+                    <div className="bg-gradient-to-r from-[#132F5C]/5 to-[#91288D]/5 px-6 py-3 border-t border-gray-100">
+                      <div className="flex items-center justify-center text-sm text-[#132F5C] font-medium">
                         <Star className="h-4 w-4 mr-1" />
                         Success Story
                       </div>
@@ -360,7 +364,7 @@ function HigherEducationPlacement({ data: propData, college, pageSlug: propPageS
                 {recruiters.map((recruiter, i) => (
                   <div
                     key={i}
-                    className="bg-gradient-to-br from-gray-50 to-blue-50 rounded-xl p-6 text-center border border-gray-200 hover:shadow-lg transition-all duration-300 hover:scale-105"
+                    className="bg-gradient-to-br from-[#132F5C]/5 to-[#91288D]/5 rounded-xl p-6 text-center border border-gray-200 hover:shadow-lg transition-all duration-300 hover:scale-105"
                   >
                     <div className="w-40 h-40 rounded-full flex items-center justify-center mx-auto overflow-hidden bg-white border border-gray-200">
                       <SafeImage
@@ -375,10 +379,10 @@ function HigherEducationPlacement({ data: propData, college, pageSlug: propPageS
             )}
 
             {achievement.subtitle && (
-              <div className="mt-12 bg-gradient-to-r from-green-50 to-blue-50 rounded-2xl p-8 text-center border border-green-200">
+              <div className="mt-12 bg-gradient-to-r from-[#91288D]/5 to-[#132F5C]/5 rounded-2xl p-8 text-center border border-gray-200">
                 {(() => {
                   const Icon = resolveIcon(achievement.icon);
-                  return <Icon className="h-16 w-16 text-green-600 mx-auto mb-4" />;
+                  return <Icon className="h-16 w-16 text-[#91288D] mx-auto mb-4" />;
                 })()}
                 <div
                   className="hep-achievement-body"
