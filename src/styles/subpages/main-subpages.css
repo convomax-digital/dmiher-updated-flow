@@ -1087,7 +1087,7 @@
 }
 
 .deptpage-header {
-    @apply bg-[#132F5C] text-white py-8 text-center;
+    @apply bg-[#91288D] text-white py-8 text-center;
 }
 
 .deptpage-college-name {
@@ -1103,7 +1103,7 @@
 }
 
 .deptpage-dept-card {
-    @apply bg-[#132F5C] text-white rounded-xl p-8 mt-6 text-center;
+    @apply bg-[#91288D] text-white rounded-xl p-8 mt-6 text-center;
 }
 
 .deptpage-dept-row {

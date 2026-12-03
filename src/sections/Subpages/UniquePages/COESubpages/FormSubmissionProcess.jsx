@@ -10,6 +10,10 @@ import {
   ContactNote,
 } from "./CoeBlocks";
 
+// The `coe-` class(es) used below used to sit in the global bundle via
+// main.css. Importing the stylesheet here ships them with this route chunk.
+import "../../../../styles/subpages/coe-subpages.css";
+
 /**
  * Exam Form Submission Process — section_id `form_submission_process`.
  * Backend-driven carbon copy of live-site Examinations/FomSubmissionProcess.jsx.

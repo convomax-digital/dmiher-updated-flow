@@ -28,6 +28,12 @@ function SafeImage({
   wrapperStyle,
   onClick,
   style,
+  // Opt an ABOVE-THE-FOLD image out of deferred loading. Content images default
+  // to lazy (see below), which is right for the long tail but wrong for the one
+  // or two images a visitor sees immediately — those are usually the LCP element,
+  // and deferring them delays it. Use sparingly: marking everything "priority"
+  // is the same as marking nothing.
+  priority = false,
   ...rest
 }) {
   const [errored, setErrored] = useState(false);
@@ -80,9 +86,13 @@ function SafeImage({
       onLoad={() => setLoaded(true)}
       onError={() => setErrored(true)}
       // SafeImage is for content images, never hero banners (see doc above), so
-      // deferring offscreen ones is safe and trims the initial load. decoding
-      // keeps image decode off the main thread. Both overridable via ...rest.
-      loading="lazy"
+      // deferring offscreen ones is safe and trims the initial load. `priority`
+      // flips the one or two above-the-fold images back to eager + high so they
+      // are not queued behind the rest. decoding stays async either way, which
+      // keeps image decode off the main thread and never blocks text paint.
+      // All three remain overridable via ...rest.
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
       decoding="async"
       {...rest}
     />

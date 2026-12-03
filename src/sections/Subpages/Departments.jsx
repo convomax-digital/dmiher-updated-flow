@@ -197,6 +197,9 @@ function DepartmentsSubpage() {
                     <SafeImage
                       src={head.image}
                       alt={head.name || "In-charge"}
+                      // First head sits in the opening viewport on a department
+                      // page — it's the LCP candidate here, so don't defer it.
+                      priority={i === 0}
                       className="deptpage-hod-image"
                     />
                     <div className="deptpage-head-info">
@@ -251,6 +254,9 @@ function DepartmentsSubpage() {
                 <SafeImage
                   src={currentDept.dean_image}
                   alt="Head of Department"
+                  // Same reasoning as the heads grid above: this is the first
+                  // image on the page and sits in the opening viewport.
+                  priority
                   className="deptpage-hod-image"
                 />
                 {currentDept.dean_details && (

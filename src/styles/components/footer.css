@@ -16,7 +16,11 @@
     }
 
     .footer-icons {
-        @apply w-[30px];
+        /* min-h reserves the row's height before the icon bytes arrive, so the
+           footer doesn't jump as they stream in. Deliberately min-height and
+           not height: a taller-than-square icon still renders at its own
+           height instead of being squashed. */
+        @apply w-[30px] min-h-[30px] object-contain;
     }
 
     .footer-list-group {

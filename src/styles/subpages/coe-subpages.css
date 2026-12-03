@@ -1,3 +1,9 @@
+/* Loaded by its two consumers (FormSubmissionProcess.jsx, CodeOfConduct.jsx)
+   instead of main.css, so these rules ship with the COE route chunk rather
+   than the global bundle. @reference gives the two @apply directives below the
+   theme context main.css used to provide; it emits no CSS of its own. */
+@reference "tailwindcss";
+
 /* =============================================================================
    COE (Controller of Examination) subpage styles
    -----------------------------------------------------------------------------

@@ -3,6 +3,11 @@ import { Award, ExternalLink, Heart } from "lucide-react";
 import RichTextRenderer from "../../../../components/RichTextRenderer";
 import SafeImage from "../../../../components/SafeImage";
 import { renderIcon } from "../../../../utils/renderIcon";
+// This section's six brand-colour classes used to sit in the global bundle via
+// main.css, so every visitor downloaded them to render a page most never open.
+// Importing them here ships them with this chunk instead. Plain CSS — no
+// @apply — so no `@reference "tailwindcss"` is needed.
+import "../../../../styles/subpages/about-subpages.css";
 
 /**
  * Sports Facilities — section_id `sports_facilities`.

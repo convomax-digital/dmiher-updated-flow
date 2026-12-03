@@ -17,12 +17,34 @@
 @import "./subpages/responsive.css";
 @import "./subpages/unique-pages.css";
 @import "./subpages/CardMandatoryDisclosure.css";
-@import "./subpages/about-subpages.css";
-@import "./subpages/coe-subpages.css";
+/* ./subpages/about-subpages.css is NOT imported here on purpose — it is loaded
+   by its only consumer, SportsFacilities.jsx, so it ships with that route's
+   chunk instead of in the global bundle every visitor downloads. It defines six
+   brand-colour classes that nothing else declares, and it carries no rule that
+   buttons.css or the heading-line block below has to override, so moving it
+   changes no cascade outcome. Same pattern as components/footer.css. */
+/* ./subpages/coe-subpages.css is NOT imported here on purpose — it is loaded by
+   its two consumers, FormSubmissionProcess.jsx and CodeOfConduct.jsx, so it
+   ships with the COE route chunk instead of in the global bundle. It defines
+   three `coe-` classes that nothing else declares and that nothing later in
+   this file or in buttons.css overrides, so moving it changes no cascade
+   outcome. Same pattern as components/footer.css and about-subpages.css. */
 @import "./micropages.css";
 @import "./selsc.css";
 @import "./museum.css";
-@import "./cadwl.css";
+/* ./cadwl.css is NOT imported here on purpose — it is loaded by its only
+   consumer, CadWLLabSection.jsx, so its 42 other rules ship with that section's
+   chunk instead of in the global bundle.
+
+   One rule could NOT move: .cadwl-lab-heading-line. The hide block at the end
+   of this file overrides its `display: block` on source order alone (both are
+   single-class selectors, so specificity cannot decide it), and a lazy chunk
+   loads after this file. It is reproduced verbatim below, at the exact spot
+   cadwl.css used to occupy, so its position relative to the hide block — and
+   to every other stylesheet — is unchanged. */
+.cadwl-lab-heading-line {
+    @apply block border-t-4 border-[#91288D] w-20 sm:w-24 mb-2;
+}
 @import "./CampusLife.css";
 
 /* Last import on purpose: the brand button gradient has to come after

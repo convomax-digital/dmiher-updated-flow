@@ -21,6 +21,21 @@ let inFlight = null;
 let refreshTimer = null;
 
 async function fetchTokenFromServer() {
+  // index.html starts this request during HTML parse, well before the bundle
+  // executes. Use that result when it is there so the first data call doesn't
+  // pay for a second round-trip. One-shot: later refreshes always go to the
+  // network, and any failure falls through to the normal request below.
+  if (IS_BROWSER && window.__dmTokenPreload) {
+    const preload = window.__dmTokenPreload;
+    window.__dmTokenPreload = null;
+    try {
+      const preloaded = await preload;
+      if (preloaded) return preloaded;
+    } catch {
+      /* fall through to the regular request */
+    }
+  }
+
   const { data } = await tokenClient.get("/api/auth/token");
   if (!data?.token) throw new Error("Token missing in /auth/token response");
   return data.token;

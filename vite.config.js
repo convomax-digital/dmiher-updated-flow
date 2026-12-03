@@ -21,6 +21,29 @@ const cspNonceDevPlugin = () => ({
   },
 });
 
+/**
+ * Resolve %TOKEN_PREFLIGHT_URL% in index.html.
+ *
+ * Every data request waits on the HMAC bearer from /api/auth/token, and that
+ * fetch could only start once the JS bundle had booted — one extra serial
+ * round-trip in front of the page's own data. The inline snippet in index.html
+ * starts it during HTML parse instead; this plugin fills in the right URL:
+ *   dev   -> relative, so Vite's /api proxy handles it (the Laravel dev server
+ *            sends no CORS headers, so an absolute URL would fail here)
+ *   build -> absolute VITE_API_BASE, matching config/api.js in the browser
+ */
+const tokenPreflightPlugin = (mode) => ({
+  name: "token-preflight-url",
+  transformIndexHtml: {
+    order: "pre",
+    handler(html, ctx) {
+      const base = loadEnv(mode, process.cwd(), "").VITE_API_BASE || "";
+      const url = ctx.server || !base ? "/api/auth/token" : `${base.replace(/\/+$/, "")}/api/auth/token`;
+      return html.replaceAll("%TOKEN_PREFLIGHT_URL%", url);
+    },
+  },
+});
+
 export default defineConfig(({ mode }) => ({
   // Site is hosted at https://dmiher.edu.in/dmiher-web/ — assets must be
   // referenced relative to that subdirectory, not the domain root.
@@ -29,6 +52,7 @@ export default defineConfig(({ mode }) => ({
   // base: mode === "production" ? "/" : "/",
   plugins: [
     cspNonceDevPlugin(),
+    tokenPreflightPlugin(mode),
     react({
       babel: {
         plugins: [["babel-plugin-react-compiler"]],

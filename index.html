@@ -24,6 +24,26 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
 
+  <!-- Bearer-token preflight.
+       Every /api data call waits on the rotating HMAC token from
+       /api/auth/token, and utils/auth.js could only request it once the JS
+       bundle had parsed and executed — so the page's own data request started
+       a full round-trip later than it had to. Kicking the token off here, during
+       HTML parse, overlaps it with the bundle download instead. utils/auth.js
+       consumes this promise if it is still pending/fulfilled, and falls back to
+       its own request if the preflight failed, so behaviour is unchanged when
+       this is blocked. Nonce is stamped by Laravel (prod) / Vite (dev). -->
+  <script nonce="__CSP_NONCE__">
+    (function () {
+      try {
+        window.__dmTokenPreload = fetch("%TOKEN_PREFLIGHT_URL%", { credentials: "omit" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) { return (d && d.token) || null; })
+          .catch(function () { return null; });
+      } catch (e) { /* never block the page over an optimisation */ }
+    })();
+  </script>
+
   <!-- Per-request CSP nonce. In production the Laravel FrontendController
        replaces __CSP_NONCE__ with the same nonce it sets in the CSP header
        on this HTML response. In Vite dev the placeholder is left as-is and

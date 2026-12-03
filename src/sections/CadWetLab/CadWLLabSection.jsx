@@ -6,6 +6,10 @@ import RichTextRenderer from "../../components/RichTextRenderer";
 import { resolveImage } from "../../utils/resolveImage";
 import "swiper/css";
 import "swiper/css/pagination";
+// The cadwl- classes used below used to sit in the global bundle via main.css.
+// Importing the stylesheet here ships them with this section chunk instead.
+// (.cadwl-lab-heading-line stays in main.css — see the comment there.)
+import "../../styles/cadwl.css";
 
 /**
  * Cadaveric & Wet Lab — reusable lab section.
