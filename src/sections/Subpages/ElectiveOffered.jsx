@@ -280,7 +280,7 @@ function ElectivesOffered({ data: propData, college: propCollege }) {
       : departments;
 
   return (
-    <div className="transcript-page">
+    <div className="transcript-page is-light-head">
       {/* Header */}
       <header className="transcript-header">
         <h1 className="transcript-title">{title}</h1>

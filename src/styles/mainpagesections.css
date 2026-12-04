@@ -2754,16 +2754,54 @@
     @apply w-[90%] border-b border-gray-400 flex justify-center;
 }
 
+/* Tabs match the live site (aiher.edu.in/contactus): grey labels, and the
+   active one painted with a blue→purple gradient plus a matching underline
+   that slides in. They were red here. */
 .contact-tab-btn {
-    @apply px-6 py-2 font-semibold;
+    @apply px-6 py-2 font-semibold text-sm md:text-base;
+    position: relative;
+    display: inline-block;
+    padding-bottom: 10px;
+    font-weight: 500;
+    color: #9ca3af;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+/* The underline is drawn here and scaled from 0 to 1, so switching tabs
+   wipes it in from the left rather than snapping. */
+.contact-tab-btn::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #2e57aa 0%, #91288d 100%);
+    transform: scaleX(0);
+    transform-origin: 0 center;
+    transition: transform 0.25s;
+}
+
+.contact-tab-btn:hover {
+    color: #4b5563;
 }
 
 .contact-tab-active {
-    @apply border-b-4 border-red-500 text-red-600;
+    background-image: linear-gradient(90deg, #2e57aa 0%, #91288d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    font-weight: 700;
+}
+
+.contact-tab-active::after {
+    transform: scaleX(1);
 }
 
 .contact-tab-inactive {
-    @apply text-gray-600;
+    color: #9ca3af;
 }
 
 .contact-tab-content {

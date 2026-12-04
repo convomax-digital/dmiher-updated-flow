@@ -16,7 +16,7 @@ function TranscriptSubpage({ data }) {
   const categories = headerData?.categories || [];
 
   return (
-    <div className="transcript-page">
+    <div className="transcript-page is-light-head">
       {/* ── HERO ── */}
       <header className="transcript-header">
         <h1 className="transcript-title">Transcript Courses</h1>

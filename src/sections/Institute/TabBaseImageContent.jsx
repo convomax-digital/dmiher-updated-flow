@@ -27,27 +27,31 @@ export default function TabBaseImageContent({ data }) {
     <div className="bg-white py-12 sm:py-16 px-4">
       <div className="max-w-7xl mx-auto">
         {data?.header?.heading && (
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-oswald-medium font-bold text-[#555555] uppercase mb-8 sm:mb-10">
-            <hr className="w-16 border-[#91288D] mb-3 border-t-4" />
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-oswald-medium font-[600] text-[#393939] uppercase mb-8 sm:mb-10">
             {data.header.heading}
           </h2>
         )}
 
-        <div className="flex border-b border-gray-200 mb-8 sm:mb-10 overflow-x-auto">
+        {/* Tab row matches the live SAS page (aiher.edu.in/sas): centred,
+            evenly spaced, a hairline black rule underneath, and labels that
+            wrap onto a second line instead of scrolling sideways. */}
+        <div className="flex items-center justify-center gap-[8%] border-b border-black w-fit mx-auto my-8 max-sm:flex-col max-sm:gap-0 max-sm:w-full">
           {tabs.map((tab, index) => (
             <button
               key={index}
               onClick={() => setActiveIndex(index)}
-              className={`relative px-4 sm:px-6 py-3 text-sm sm:text-base font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer ${
+              // No colour transition here (the live site has none): the active
+              // label's colour is `transparent` with a gradient behind it, so
+              // animating towards it makes the text flash grey mid-switch.
+              className={`cursor-pointer text-center text-base sm:text-xl py-4 max-w-[440px] ${
                 activeIndex === index
-                  ? "text-[#132F5C]"
-                  : "text-[#555555] hover:text-[#132F5C]"
+                  ? // Live site paints the active label with a teal→blue→purple
+                    // gradient and repeats it as the underline via border-image.
+                    "font-[500] bg-gradient-to-r from-[#0097B2] via-[#4267C8] to-[#91288D] bg-clip-text text-transparent border-b-4 border-transparent [border-image:linear-gradient(to_right,#0097B2,#4267C8,#91288D)_1]"
+                  : "text-[#C1C1C1] hover:text-[#9a9a9a]"
               }`}
             >
               {tab.label}
-              {activeIndex === index && (
-                <span className="absolute bottom-0 left-0 w-full h-[3px] bg-[#91288D]" />
-              )}
             </button>
           ))}
         </div>

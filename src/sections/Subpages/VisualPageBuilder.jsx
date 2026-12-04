@@ -3,6 +3,113 @@ import { Link } from "react-router-dom";
 import SafeImage from "../../components/SafeImage";
 import RichTextRenderer from "../../components/RichTextRenderer";
 
+const DOWNLOAD_BUTTON_SIZES = {
+  sm: { padding: "0.4rem 1rem", fontSize: "0.8rem" },
+  md: { padding: "0.6rem 1.5rem", fontSize: "0.9rem" },
+  lg: { padding: "0.8rem 2rem", fontSize: "1rem" },
+};
+
+/**
+ * Download Button block: one styled button that downloads its attached
+ * document.
+ *
+ * Its own component (rather than a branch of BlockRenderer's switch) because
+ * the hover colours need state, and hooks cannot live inside a switch case.
+ *
+ * The `download` attribute asks the browser to save the file instead of
+ * navigating to it. Browsers honour that only for same-origin URLs; if the
+ * assets are served from another domain the file opens in a tab instead,
+ * which is still a usable result.
+ */
+const DownloadButton = ({ p }) => {
+  const [hovered, setHovered] = useState(false);
+  const href = typeof p.file === "string" ? p.file.trim() : "";
+
+  // Nothing to download yet — don't render a dead button on a live page.
+  if (!href) return null;
+
+  const fileName = decodeURIComponent(href.split("/").pop() || "").split("?")[0];
+
+  const style = {
+    display: p.fullWidth ? "flex" : "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "0.5rem",
+    fontWeight: 600,
+    textDecoration: "none",
+    cursor: "pointer",
+    border: "none",
+    textAlign: "center",
+    transition: "background-color 0.2s ease, color 0.2s ease",
+    borderRadius: `${p.borderRadius ?? 6}px`,
+    width: p.fullWidth ? "100%" : undefined,
+    backgroundColor: hovered
+      ? p.hoverBgColor || p.bgColor || "#8e2a8b"
+      : p.bgColor || "#8e2a8b",
+    color: hovered
+      ? p.hoverTextColor || p.textColor || "#ffffff"
+      : p.textColor || "#ffffff",
+    ...(DOWNLOAD_BUTTON_SIZES[p.size] || DOWNLOAD_BUTTON_SIZES.md),
+  };
+
+  return (
+    <div style={{ textAlign: p.alignment || "center", margin: "1rem 0" }}>
+      <a
+        href={href}
+        download={fileName || true}
+        rel="noopener"
+        style={style}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        onFocus={() => setHovered(true)}
+        onBlur={() => setHovered(false)}
+      >
+        {p.showIcon !== false && (
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <path d="M12 18v-6" />
+            <polyline points="9 15 12 18 15 15" />
+          </svg>
+        )}
+        {p.label || "Download"}
+      </a>
+    </div>
+  );
+};
+
+/** Pixel max-width for each container width preset set in the page builder. */
+const CONTAINER_WIDTH_PRESETS = {
+  small: 800,
+  medium: 1000,
+  boxed: 1200,
+  // Legacy value from older saved pages; always behaved like "boxed".
+  fluid: 1200,
+};
+
+const DEFAULT_BOX_WIDTH = 960;
+
+/**
+ * Turns a container's width settings into a CSS max-width.
+ * Mirrors resolveBoxWidth() in the page builder (page-builder/src/types)
+ * so the canvas and the published page agree.
+ */
+const resolveBoxWidth = (widthMode, boxWidth) => {
+  if (widthMode === "full") return undefined;
+  if (widthMode === "custom") return `${boxWidth || DEFAULT_BOX_WIDTH}px`;
+  return `${CONTAINER_WIDTH_PRESETS[widthMode || "boxed"] ?? 1200}px`;
+};
+
 /**
  * Wraps a gallery image in a link when the CMS gave that item one.
  *
@@ -422,6 +529,9 @@ const BlockRenderer = ({ block }) => {
         </div>
       );
     }
+
+    case "download-button":
+      return <DownloadButton p={p} />;
 
     case "cards": {
       const items = Array.isArray(p.items) ? p.items : [];
@@ -1177,9 +1287,15 @@ const ContainerRenderer = ({ block }) => {
   const shouldReverse =
     shouldStack && viewport === "mobile" && p.reverseOnMobile;
 
-  // Outer div: background / border span the full row; inner div boxes the
-  // columns when widthMode is "boxed" (matches the builder canvas at 1200px).
+  // Outer div carries the background / border AND the chosen width, so the
+  // colour ends where the box ends instead of bleeding to the screen edges.
+  // The inner div is just the column row filling that box.
   const outerStyle = {
+    // marginLeft/Right rather than the `margin` shorthand, so the user's own
+    // top/bottom margins set below are kept.
+    maxWidth: resolveBoxWidth(p.widthMode, p.boxWidth),
+    marginLeft: p.widthMode === "full" ? undefined : "auto",
+    marginRight: p.widthMode === "full" ? undefined : "auto",
     backgroundColor:
       p.bgColor && p.bgColor !== "transparent" ? p.bgColor : undefined,
     backgroundImage: p.bgImage ? `url(${p.bgImage})` : undefined,
@@ -1207,9 +1323,7 @@ const ContainerRenderer = ({ block }) => {
         : "column"
       : "row",
     gap: `${p.columnGap ?? 16}px`,
-    ...(p.widthMode === "full"
-      ? { width: "100%" }
-      : { maxWidth: "1200px", margin: "0 auto" }),
+    width: "100%",
   };
 
   return (

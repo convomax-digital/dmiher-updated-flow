@@ -1514,3 +1514,48 @@
 .phd-iframe {
     @apply w-full h-[600px] border border-gray-300 rounded-lg;
 }
+/* ==================================================================== */
+/*  Light heading theme — Transcript & Electives pages only             */
+/*                                                                      */
+/*  These pages swap the navy (#132F5C) page banner and card headers    */
+/*  for a light grey (#f3f3f3). The text goes navy so it stays legible  */
+/*  on the pale background.                                             */
+/*                                                                      */
+/*  Scoped to .is-light-head (set on TranscriptSubpage, Transcript-     */
+/*  type1 and ElectiveOffered) rather than changing .transcript-header  */
+/*  / .course-card-header directly, because HospitalTabsSection reuses  */
+/*  those same classes and must stay navy.                              */
+/* ==================================================================== */
+
+.transcript-page.is-light-head .transcript-header {
+    background-color: #f3f3f3;
+}
+
+.transcript-page.is-light-head .transcript-title {
+    color: #132f5c;
+}
+
+.transcript-page.is-light-head .course-card-header {
+    background-color: #f3f3f3;
+    color: #132f5c;
+}
+
+/* The pale "frosted" circles behind the icons are white at 20% — invisible
+   on light grey — so they become a soft navy tint instead. */
+.transcript-page.is-light-head .course-card-icon-wrap,
+.transcript-page.is-light-head .course-card-roman {
+    background-color: rgb(19 47 92 / 0.1);
+}
+
+/* Hover keeps the existing purple, so the text and the circles go back to
+   white there. Listed after the rules above so it wins on the same
+   specificity, and it outranks Tailwind's own hover:bg utility. */
+.transcript-page.is-light-head .course-card-header:hover {
+    background-color: #91288d;
+    color: #ffffff;
+}
+
+.transcript-page.is-light-head .course-card-header:hover .course-card-icon-wrap,
+.transcript-page.is-light-head .course-card-header:hover .course-card-roman {
+    background-color: rgb(255 255 255 / 0.2);
+}

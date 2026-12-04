@@ -389,7 +389,7 @@ function Transcript({ data: propData, college: propCollege }) {
   }
 
   return (
-    <div className="transcript-page">
+    <div className="transcript-page is-light-head">
       <header className="transcript-header">
         <h1 className="transcript-title">{model.pageTitle}</h1>
       </header>

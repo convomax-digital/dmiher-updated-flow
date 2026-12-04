@@ -31,8 +31,9 @@
     @apply absolute top-2 right-2 text-gray-500 text-2xl hover:text-black;
 }
 
+/* Black, matching the live site (aiher.edu.in) — it was red here. */
 .popup-title {
-    @apply text-xl font-semibold text-center text-red-500 mb-4;
+    @apply text-xl font-semibold text-center text-black mb-4;
 }
 
 /* GRID */
@@ -66,8 +67,10 @@
 }
 
 /* LINK CARD */
+/* Purple, matching the live site (aiher.edu.in) — it was navy #132F5C here.
+   The live buttons keep the same purple on hover, so hover is left flat too. */
 .popup-link-card {
-    @apply flex items-center justify-center gap-2 w-full h-[60px] text-base font-medium text-white bg-[#132F5C] rounded transition hover:bg-[#91288D];
+    @apply flex items-center justify-center gap-2 w-full h-[60px] text-base font-medium text-white bg-[#91288D] rounded transition hover:bg-[#91288D];
 }
 
 .popup-link-icon {
