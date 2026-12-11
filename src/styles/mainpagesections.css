@@ -2664,20 +2664,29 @@
     @apply max-w-7xl mx-auto;
 }
 
+/* Live-site look: plain text links separated by a thin vertical bar, the
+   active tab underlined in the site's dark blue, centred under the heading. */
 .gallery-tabs {
-    @apply flex justify-center items-center text-sm mb-6;
+    @apply flex flex-wrap justify-center items-center text-base md:text-lg mb-8 leading-none;
 }
 
 .gallery-tab {
-    @apply transition-all duration-300 border-r-1 border-gray-300 px-3 last:border-r-0;
+    @apply transition-colors duration-200 px-3 first:pl-0 last:pr-0 text-[#555555] hover:text-[#132F5C];
+    border-right: 1px solid #555555;
+    line-height: 1.6;
+}
+
+.gallery-tab:last-child {
+    border-right: 0;
 }
 
 .gallery-tab-active {
-    @apply text-red-500 font-semibold underline;
+    @apply text-[#132F5C] underline underline-offset-4;
+    text-decoration-thickness: 1px;
 }
 
 .gallery-tab-inactive {
-    @apply text-gray-500;
+    @apply no-underline;
 }
 
 .gallery-grid {
@@ -3113,15 +3122,19 @@
 
 /* ================= INTERNATIONAL COLLABORATION (MainPageSections/Admissions/InternationalCollaboration.jsx) ================= */
 .intl-collab-section {
-    @apply relative text-white px-4 py-10 md:py-20;
+    @apply relative text-white px-4 py-12 md:py-20 overflow-hidden;
+    background-color: #000;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 95% auto;
 }
 
-.intl-collab-heading-wrap {
+.intl-collab-inner {
     @apply max-w-7xl mx-auto px-5;
 }
 
 .intl-collab-heading {
-    @apply text-3xl md:text-4xl mb-10 text-center sm:text-left;
+    @apply text-3xl md:text-4xl lg:text-5xl mb-10 md:mb-14 text-center sm:text-left uppercase tracking-wide font-[400] max-w-md;
     font-family: "Oswald", sans-serif;
 }
 
@@ -3129,56 +3142,56 @@
     @apply w-12 border-[#91288D] mb-3 border-t-4 mx-auto sm:mx-0;
 }
 
-.intl-collab-stats-wrap {
-    @apply max-w-4xl mx-auto relative;
+/* ---------- Desktop / tablet layout ---------- */
+.intl-collab-desktop {
+    @apply hidden md:block max-w-4xl mx-auto;
 }
 
-.intl-collab-desktop {
-    @apply relative h-[400px] hidden md:block;
+.intl-collab-row {
+    @apply grid;
+}
+
+/* Top row: evenly spread columns above the axis. */
+.intl-collab-row-top .intl-collab-stat {
+    @apply pb-8 pt-8 min-h-[190px];
+}
+
+/* Bottom row: narrower cells pinned to the left so the dividers land
+   between the top columns, like the live site. */
+.intl-collab-row-bottom {
+    grid-template-columns: repeat(var(--intl-bottom-count, 2), calc(100% / (var(--intl-bottom-count, 2) + 0.6)));
+}
+
+.intl-collab-row-bottom .intl-collab-stat {
+    @apply pt-8 pb-8 min-h-[190px];
+}
+
+.intl-collab-stat {
+    @apply relative flex flex-col items-center justify-end text-center px-6;
+    border-right: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.intl-collab-row-bottom .intl-collab-stat {
+    @apply justify-start;
 }
 
 .intl-collab-axis {
-    @apply absolute top-1/2 left-0 w-[105%] border-t border-gray-400 z-0;
-}
-
-.intl-collab-grid {
-    @apply absolute top-0 left-0 w-full h-full grid grid-cols-4 gap-0;
-}
-
-.intl-collab-cell {
-    @apply relative flex justify-center;
-}
-
-.intl-collab-line-top {
-    @apply absolute top-0 h-1/2 border-r border-gray-400;
-}
-
-.intl-collab-line-bottom {
-    @apply absolute top-1/2 h-1/2 border-r border-gray-400;
-}
-
-.intl-collab-data {
-    @apply absolute w-full mx-auto text-center;
-}
-
-.intl-collab-data-top {
-    @apply top-[8%] translate-y-[-10%];
-}
-
-.intl-collab-data-bottom {
-    @apply bottom-[8%] translate-y-[10%];
+    @apply w-full border-t;
+    border-color: rgba(255, 255, 255, 0.55);
 }
 
 .intl-collab-number {
-    @apply text-7xl font-bold;
+    @apply text-6xl lg:text-7xl font-extrabold leading-none;
+    font-family: "Oswald", sans-serif;
 }
 
 .intl-collab-label {
-    @apply whitespace-pre-line text-xl mt-2;
+    @apply whitespace-pre-line text-lg lg:text-xl leading-snug mt-3 max-w-[220px];
 }
 
+/* ---------- Mobile ---------- */
 .intl-collab-mobile {
-    @apply md:hidden flex flex-col items-center gap-10 mt-10;
+    @apply md:hidden flex flex-col items-center gap-10;
 }
 
 .intl-collab-mobile-item {
@@ -3186,7 +3199,8 @@
 }
 
 .intl-collab-mobile-num {
-    @apply text-4xl max-sm:text-7xl font-bold;
+    @apply text-6xl font-extrabold leading-none;
+    font-family: "Oswald", sans-serif;
 }
 
 .intl-collab-mobile-label {

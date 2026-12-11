@@ -1,92 +1,75 @@
 import React from "react";
 import resolveImage from "../../../utils/resolveImage";
 
+/**
+ * International Collaborations (admissions page).
+ *
+ * Layout mirrors the live site: a horizontal axis line with the `top` stats
+ * spread evenly above it and the `bottom` stats sitting below it, every stat
+ * closed by a vertical divider on its right that runs to the axis. The bottom
+ * row is intentionally narrower/offset so its dividers land between the top
+ * columns rather than lining up with them.
+ */
 export default function InternationalCollaborations({ data }) {
   const { basic = {}, stats = [] } = data || {};
 
+  const top = stats.filter((s) => s.position !== "bottom");
+  const bottom = stats.filter((s) => s.position === "bottom");
+
+  const renderStat = (item, idx) => (
+    <div key={idx} className="intl-collab-stat">
+      <div className="intl-collab-number" style={{ color: item.color }}>
+        {item.number}
+      </div>
+      <div className="intl-collab-label">{item.label}</div>
+    </div>
+  );
+
   return (
-    <div
-      className="relative text-white px-4 py-10 md:py-20"
-          style={{
-              backgroundColor: "#132F5C",
-              backgroundRepeat: "no-repeat",
-              backgroundPosition: "center",
-              backgroundSize: "70%",
+    <section
+      className="intl-collab-section"
+      style={{
         backgroundImage: `url(${resolveImage(basic?.background_image)})`,
       }}
     >
-      {/* Heading */}
-      <div className="intl-collab-heading-wrap">
+      <div className="intl-collab-inner">
+        {/* Heading */}
         <h2 className="intl-collab-heading">
           <hr className="intl-collab-heading-line" />
           {basic?.title}
         </h2>
-      </div>
 
-      {/* Stats Section */}
-      <div className="intl-collab-stats-wrap">
-        {/* Desktop Version */}
+        {/* Desktop / tablet */}
         <div className="intl-collab-desktop">
-          <div className="intl-collab-axis"></div>
+          <div
+            className="intl-collab-row intl-collab-row-top"
+            style={{ gridTemplateColumns: `repeat(${top.length || 1}, minmax(0, 1fr))` }}
+          >
+            {top.map(renderStat)}
+          </div>
 
-          <div className="intl-collab-grid">
-            {stats.map((item, idx) => (
-              <div key={idx} className="intl-collab-cell">
-                {/* Connecting Line */}
-                {item.position === "top" ? (
-                  <div
-                    className="intl-collab-line-top"
-                    style={{ right: idx === stats.length - 1 ? "8px" : 0 }}
-                  ></div>
-                ) : (
-                  <div
-                    className="intl-collab-line-bottom"
-                    style={{ right: idx === stats.length - 1 ? "8px" : 0 }}
-                  ></div>
-                )}
+          <div className="intl-collab-axis" />
 
-                {/* Data Block */}
-                <div
-                  className={`intl-collab-data ${
-                    item.position === "top"
-                      ? "intl-collab-data-top"
-                      : "intl-collab-data-bottom"
-                  }`}
-                >
-                  <div
-                    className="intl-collab-number"
-                    style={{ color: item.color }}
-                  >
-                    {item.number}
-                  </div>
-
-                  <div className="intl-collab-label">
-                    {item.label}
-                  </div>
-                </div>
-              </div>
-            ))}
+          <div
+            className="intl-collab-row intl-collab-row-bottom"
+            style={{ "--intl-bottom-count": bottom.length || 1 }}
+          >
+            {bottom.map(renderStat)}
           </div>
         </div>
 
-        {/* Mobile Version */}
+        {/* Mobile */}
         <div className="intl-collab-mobile">
           {stats.map((item, idx) => (
             <div key={idx} className="intl-collab-mobile-item">
-              <div
-                className="intl-collab-mobile-num"
-                style={{ color: item.color }}
-              >
+              <div className="intl-collab-mobile-num" style={{ color: item.color }}>
                 {item.number}
               </div>
-
-              <div className="intl-collab-mobile-label">
-                {item.label}
-              </div>
+              <div className="intl-collab-mobile-label">{item.label}</div>
             </div>
           ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 }

@@ -12,7 +12,7 @@ const ArrivalGuidance = ({ data }) => {
   const activeTab = tabs[activeIdx];
 
   return (
-    <div className="bg-[#269BFF]/10 px-4 py-10">
+    <div className="bg-[#eaeef6] px-4 py-10">
       <div className="flex flex-col lg:flex-row gap-8 items-center container">
         <div className="w-full pb-6 lg:pb-10">
           {heading && (
