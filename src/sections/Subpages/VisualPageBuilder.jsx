@@ -733,6 +733,22 @@ const BlockRenderer = ({ block }) => {
       );
     }
 
+    case "vertical-tabs": {
+      const items = Array.isArray(p.items) ? p.items : [];
+      return (
+        <VerticalTabsBlock
+          items={items}
+          headerColor={p.headerColor}
+          activeBg={p.activeBg}
+          activeColor={p.activeColor}
+          inactiveColor={p.inactiveColor}
+          menuWidth={p.menuWidth}
+          showHeader={p.showHeader}
+          fileTarget={p.fileTarget}
+        />
+      );
+    }
+
     case "notice-box": {
       const colors = {
         info: { bg: "#EFF6FF", border: "#3B82F6", text: "#1E40AF" },
@@ -1635,6 +1651,136 @@ const TabsBlock = ({ items, activeColor, inactiveColor, underlineColor, alignmen
         ) : (
           activeContent
         )}
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Vertical tabs — the DAL / Ph.D. subpage layout from aiher.edu.in: a white
+ * menu card on the left (one row per tab, blue highlight on the active row)
+ * and a white content card on the right. Reuses the same `up-side-*` and
+ * `up-section-card-light` classes as the hand-built Ph.D. page so a builder
+ * page looks identical to the live one.
+ *
+ * Tabs with a file attached are direct links (PDF etc.) and do not switch
+ * the content panel. Colours from the editor are applied as inline overrides
+ * on top of the default look.
+ */
+const VerticalTabsBlock = ({
+  items,
+  headerColor,
+  activeBg,
+  activeColor,
+  inactiveColor,
+  menuWidth,
+  showHeader,
+  fileTarget,
+}) => {
+  const fileOf = (item) => (typeof item?.file === "string" ? item.file.trim() : "");
+  const firstContentIndex = items.findIndex((it) => !fileOf(it));
+  const [active, setActive] = useState(firstContentIndex < 0 ? 0 : firstContentIndex);
+
+  if (!items.length) return null;
+
+  const target = fileTarget === "self" ? "_self" : "_blank";
+  const current = items[Math.min(active, items.length - 1)] || {};
+  const content = current.content || "";
+  const looksLikeHtml = /<\/?[a-z][\s\S]*>/i.test(content);
+  const showTitle = showHeader !== false;
+  const header = headerColor || "#91288D";
+  const width = Number(menuWidth) || 0;
+
+  const itemStyle = (isActive) => {
+    const st = {};
+    if (isActive && activeBg) st.background = activeBg;
+    if (isActive && activeColor) st.color = activeColor;
+    if (!isActive && inactiveColor) st.color = inactiveColor;
+    return st;
+  };
+
+  return (
+    <div className="up-side-grid" style={{ margin: "1.5rem 0" }}>
+      {/* Sidebar */}
+      <div className="up-side-col" style={width ? { maxWidth: `${width}px` } : undefined}>
+        <div className="up-side-card">
+          <div className="up-side-divide" role="tablist" aria-orientation="vertical">
+            {items.map((item, i) => {
+              const file = fileOf(item);
+              const label = item.label || `Tab ${i + 1}`;
+              if (file) {
+                return (
+                  <a
+                    key={i}
+                    href={file}
+                    target={target}
+                    rel={target === "_blank" ? "noopener noreferrer" : undefined}
+                    className="up-side-item"
+                    style={{ display: "block", whiteSpace: "pre-line", ...itemStyle(false) }}
+                  >
+                    {label}
+                  </a>
+                );
+              }
+              const isActive = i === active;
+              return (
+                <div
+                  key={i}
+                  role="tab"
+                  tabIndex={0}
+                  aria-selected={isActive}
+                  className={`up-side-item ${isActive ? "up-side-item-active" : ""}`}
+                  style={{ whiteSpace: "pre-line", ...itemStyle(isActive) }}
+                  onClick={() => setActive(i)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setActive(i);
+                    }
+                  }}
+                >
+                  {label}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Main content */}
+      <div className="up-side-main">
+        <div className="up-section-card-light" role="tabpanel">
+          {showTitle && (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "0.5rem",
+                background: header,
+                color: "#fff",
+                fontWeight: 600,
+                fontSize: "0.95rem",
+                padding: "0.65rem 1rem",
+                borderRadius: "6px",
+                marginBottom: "1.25rem",
+                whiteSpace: "pre-line",
+              }}
+            >
+              <span aria-hidden="true" style={{ display: "inline-flex" }}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+                  <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
+                  <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
+                  <path d="M10 6h4M10 10h4M10 14h4M10 18h4" />
+                </svg>
+              </span>
+              <span>{current.label || `Tab ${active + 1}`}</span>
+            </div>
+          )}
+          <div className="up-overview pb-paragraph-render">
+            {looksLikeHtml ? <RichTextRenderer html={content} /> : content}
+          </div>
+        </div>
       </div>
     </div>
   );
