@@ -32,6 +32,9 @@ api.interceptors.request.use(async (config) => {
 
   const token = await getTokenAsync();
   config.headers.Authorization = `Bearer ${token}`;
+  // Some shared hosts (cPanel CGI) drop the Authorization header before PHP
+  // sees it; the API also accepts the same token in this custom header.
+  config.headers["X-Frontend-Token"] = token;
   return config;
 });
 
@@ -80,6 +83,7 @@ api.interceptors.response.use(
         config.__isRetry = true;
         config.headers = config.headers || {};
         config.headers.Authorization = `Bearer ${newToken}`;
+        config.headers["X-Frontend-Token"] = newToken;
         return api(config);
       } catch (refreshErr) {
         return Promise.reject(refreshErr);
