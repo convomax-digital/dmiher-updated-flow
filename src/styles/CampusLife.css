@@ -155,7 +155,7 @@
     color: #fff; background: none; border: none; cursor: pointer; font-size: 1rem;
 }
 .cla-tab-btn:hover { color: #e5e7eb; }
-.cla-items { padding: 1rem 0 1rem 1rem; font-size: 0.875rem; color: #fff; }
+.cla-items { padding: 1rem 0 1rem 1rem; font-size: 0.875rem; color: inherit; }
 .cla-item { display: flex; align-items: flex-start; margin-bottom: 0.5rem; }
 .cla-bullet { margin-right: 0.5rem; color: #91288D; }
 .cla-img { width: 100%; height: 100%; object-fit: cover; transition: all 0.3s; }

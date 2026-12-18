@@ -2166,6 +2166,35 @@
     @apply text-sm text-gray-700 whitespace-pre-line;
 }
 
+/* Eminent Alumni micro page: cards grouped under each college */
+.alumni-group {
+    @apply mb-12;
+}
+
+.alumni-group-title {
+    @apply text-2xl font-semibold text-[#2C3E50] mb-6;
+}
+
+.alumni-noimg {
+    @apply flex items-center justify-center shrink-0 bg-gray-100 text-gray-400 text-[11px] text-center leading-tight;
+}
+
+.alumni-about {
+    @apply text-xs uppercase tracking-widest text-[#BDC3C7] font-semibold mb-3;
+}
+
+.alumni-details-html {
+    @apply whitespace-normal text-justify leading-relaxed;
+}
+
+.alumni-details-html p {
+    @apply mb-3 text-sm text-[#34495E];
+}
+
+.alumni-details-html blockquote {
+    @apply border-l-4 border-[#91288D] pl-4 italic text-[#555];
+}
+
 
 
 /* ================= EXAM CELL OFFICIALS ================= */

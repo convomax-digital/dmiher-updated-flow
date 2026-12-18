@@ -2,10 +2,24 @@ import React, { useState, useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import SafeImage from "../../../components/SafeImage";
+import RichTextRenderer from "../../../components/RichTextRenderer";
+
+const Avatar = ({ person, className }) =>
+  person.image ? (
+    <SafeImage src={person.image} alt={person.name} className={className} />
+  ) : (
+    <div className={`${className} alumni-noimg`} aria-hidden="true">
+      No Image
+    </div>
+  );
 
 const AlumniCard = ({ person, index, expandedIndex, setExpandedIndex }) => {
   const expanded = expandedIndex === index;
   const cardRef = useRef(null);
+  // Home-page cards carry { batch, college }; the Eminent Alumni micro page
+  // carries { qualification, details (HTML) } grouped by college.
+  const subtitle = person.batch || person.qualification || "";
+  const isHtml = typeof person.details === "string" && /<[a-z][\s\S]*>/i.test(person.details);
 
   useEffect(() => {
     if (!expanded) return;
@@ -44,15 +58,13 @@ const AlumniCard = ({ person, index, expandedIndex, setExpandedIndex }) => {
           expanded ? "opacity-0 pointer-events-none" : ""
         }`}
       >
-        <SafeImage
-          src={person.image}
-          alt={person.name}
-          className="alumni-img"
-        />
+        <Avatar person={person} className="alumni-img" />
         <div>
           <h2 className="alumni-name">{person.name}</h2>
-          <p className="alumni-meta">{person.batch}</p>
-          <p className="alumni-meta">Institution: {person.college}</p>
+          {subtitle && <p className="alumni-meta uppercase">{subtitle}</p>}
+          {person.college && (
+            <p className="alumni-meta">Institution: {person.college}</p>
+          )}
         </div>
       </div>
 
@@ -60,17 +72,20 @@ const AlumniCard = ({ person, index, expandedIndex, setExpandedIndex }) => {
       {expanded && (
         <div className="alumni-expanded">
           <div className="text-center mb-4">
-            <SafeImage
-              src={person.image}
-              alt={person.name}
-              className="alumni-expanded-img"
-            />
+            <Avatar person={person} className="alumni-expanded-img" />
             <h2 className="alumni-name">{person.name}</h2>
-            <p className="alumni-meta">{person.batch}</p>
-            <p className="alumni-meta">Institution: {person.college}</p>
+            {subtitle && <p className="alumni-meta">{subtitle}</p>}
+            {person.college && (
+              <p className="alumni-meta">Institution: {person.college}</p>
+            )}
           </div>
 
-          <p className="alumni-details">{person.details}</p>
+          <h3 className="alumni-about">About</h3>
+          {isHtml ? (
+            <RichTextRenderer html={person.details} className="alumni-details alumni-details-html" />
+          ) : (
+            <p className="alumni-details">{person.details}</p>
+          )}
         </div>
       )}
     </div>
@@ -79,6 +94,9 @@ const AlumniCard = ({ person, index, expandedIndex, setExpandedIndex }) => {
 
 const EminentAlumni = ({ data }) => {
   const [expandedIndex, setExpandedIndex] = useState(null);
+  const groups = Array.isArray(data?.alumni_groups)
+    ? data.alumni_groups.filter((g) => g && (g.heading || (g.alumni || []).length))
+    : [];
 
   // VIEW ALL micro-page CTA — the CMS sends { label, cta_key, has_micro_page }
   // at the data root (or inside data.cta). The button links to
@@ -113,18 +131,41 @@ const EminentAlumni = ({ data }) => {
         )}
       </div>
 
-      {/* Grid */}
-      <div className="alumni-grid">
-        {data?.alumni?.map((person, index) => (
-          <AlumniCard
-            key={index}
-            person={person}
-            index={index}
-            expandedIndex={expandedIndex}
-            setExpandedIndex={setExpandedIndex}
-          />
-        ))}
-      </div>
+      {/* Micro page: one grid per college, under its heading */}
+      {groups.length > 0 ? (
+        groups.map((group, gi) => (
+          <div key={gi} className="alumni-group">
+            {group.heading && <h3 className="alumni-group-title">{group.heading}</h3>}
+            <div className="alumni-grid">
+              {(group.alumni || []).map((person, index) => {
+                const key = `${gi}-${index}`;
+                return (
+                  <AlumniCard
+                    key={key}
+                    person={person}
+                    index={key}
+                    expandedIndex={expandedIndex}
+                    setExpandedIndex={setExpandedIndex}
+                  />
+                );
+              })}
+            </div>
+          </div>
+        ))
+      ) : (
+        /* Home page: flat grid */
+        <div className="alumni-grid">
+          {data?.alumni?.map((person, index) => (
+            <AlumniCard
+              key={index}
+              person={person}
+              index={index}
+              expandedIndex={expandedIndex}
+              setExpandedIndex={setExpandedIndex}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 };

@@ -9,8 +9,11 @@ import RichTextRenderer from "../../../components/RichTextRenderer";
  * tabs; right: image of the currently-open tab.
  *
  * Data shape:
- *   basic: { title, description }
+ *   basic: { title, description, bg_color?, text_color?, accent_color? }
  *   tabs:  [{ title, description (HTML), image }]
+ *
+ * Colours come from the CMS "Basic" group (optional); defaults keep the
+ * original dark-blue panel with white text and the purple heading line.
  */
 const CampusLifeAcademic = ({ data }) => {
   const basic = data?.basic || {};
@@ -21,8 +24,11 @@ const CampusLifeAcademic = ({ data }) => {
   // First tab open by default; -1 = all collapsed.
   const [activeIdx, setActiveIdx] = useState(0);
 
-  const bg = data?.section_style?.bg_color || data?.bg_color || "#132F5C";
-  const accent = data?.accent_color || "#91288D";
+  const pick = (key, fallback) =>
+    basic[key] || data?.section_style?.[key] || data?.[key] || fallback;
+  const bg = pick("bg_color", "#132F5C");
+  const textColor = pick("text_color", "#ffffff");
+  const accent = pick("accent_color", "#91288D");
 
   if (!tabs.length) return null;
 
@@ -30,7 +36,7 @@ const CampusLifeAcademic = ({ data }) => {
   const activeImage = openTab?.image;
 
   return (
-    <section className="cla-section" style={{ backgroundColor: bg, color: "#fff" }}>
+    <section className="cla-section" style={{ backgroundColor: bg, color: textColor }}>
       <div className="container">
         <div className="cla-row">
           <div className="cla-left">

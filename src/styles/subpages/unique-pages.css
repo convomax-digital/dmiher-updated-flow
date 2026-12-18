@@ -1348,15 +1348,15 @@
 }
 
 .naac-tab {
-    @apply px-6 py-2 border-1;
+    @apply px-6 py-2 border-1 transition-colors duration-200;
 }
 
 .naac-tab-active {
-    @apply bg-[#132f5c] text-white border-[#132f5c] font-light;
+    @apply bg-[#91288d] text-white border-[#91288d] font-light hover:bg-[#2e57aa] hover:border-[#2e57aa];
 }
 
 .naac-tab-inactive {
-    @apply text-gray-600 hover:bg-[#132f5c] hover:text-white;
+    @apply text-gray-600 border-[#91288d] hover:bg-[#2e57aa] hover:border-[#2e57aa] hover:text-white;
 }
 
 /* DMIHER-CET components */
