@@ -1456,7 +1456,35 @@
 
 
 .education-content {
-    @apply relative z-20 font-[Arial] py-16;
+    @apply relative z-20 font-[Arial] flex items-center;
+    min-height: 460px;
+}
+
+/* Text block: capped width, breathing room from the edges, vertically centred */
+.education-block {
+    @apply w-full text-left;
+}
+
+.education-block-left {
+    @apply mr-auto max-w-lg;
+}
+
+.education-block-center {
+    @apply mx-auto max-w-2xl text-center;
+}
+
+.education-block-right {
+    @apply ml-auto max-w-lg lg:mr-10;
+}
+
+.education-paragraph h1,
+.education-paragraph h2,
+.education-paragraph h3 {
+    @apply text-white text-3xl md:text-4xl font-[500] tracking-wide leading-tight mb-5;
+}
+
+.education-paragraph p {
+    @apply text-white text-base md:text-lg leading-relaxed mb-6;
 }
 
 .education-heading {
@@ -1620,7 +1648,6 @@
 .hospital-section,
 .innovative-section,
 .coursera-section,
-.education-content,
 .flex-center-py,
 .deans-section,
 .testimonial-section,

@@ -12,7 +12,9 @@ function EducationUnit({ data, college }) {
   const slide = Array.isArray(data?.slides) ? data.slides[0] : null;
 
   const bgImage = slide?.bg_image || data?.header?.background_image || "";
-  const heading = slide?.heading || data?.header?.heading || "";
+  // Slides carry their own heading inside the rich-text description, so the
+  // separate `heading` field is only used by the legacy header/paragraphs shape.
+  const heading = slide ? "" : data?.header?.heading || "";
 
   // Collect description paragraphs from either shape
   const paragraphsHtml = slide?.description
@@ -33,10 +35,10 @@ function EducationUnit({ data, college }) {
   const align = (slide?.content_align || data?.content_align || "left").toLowerCase();
   const blockClass =
     align === "right"
-      ? "ml-auto text-left max-w-md"
+      ? "education-block education-block-right"
       : align === "center"
-        ? "mx-auto text-center max-w-2xl"
-        : "mr-auto text-left";
+        ? "education-block education-block-center"
+        : "education-block education-block-left";
   const lineClass =
     align === "center" ? "mx-auto" : "";
 
@@ -57,7 +59,7 @@ function EducationUnit({ data, college }) {
       <div className="education-overlay" />
 
       <div className="education-content container">
-        <div className={`mb-8 ${blockClass}`}>
+        <div className={blockClass}>
           {heading && (
             <h2 className="education-heading">
               <hr className={`education-heading-line ${lineClass}`} />
