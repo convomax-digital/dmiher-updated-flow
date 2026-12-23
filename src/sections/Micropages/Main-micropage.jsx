@@ -1,5 +1,14 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+
+/* The CMS stores a card/dean/member CTA either as a list ([{...}], old
+   repeatable group) or as a single object ({...}, current schema). Read the
+   first usable entry from either shape. */
+const firstCta = (cta) => {
+  if (Array.isArray(cta)) return cta.find((c) => c && typeof c === "object") || null;
+  if (cta && typeof cta === "object") return cta;
+  return null;
+};
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Grid, Pagination, Navigation } from "swiper/modules";
 import "swiper/css";
@@ -188,7 +197,7 @@ const DeanCardsGrid = ({ entries, cols = 3 }) => {
   if (!Array.isArray(entries) || !entries.length) return null;
 
   const getCtaKey = (d) => {
-    const cta = Array.isArray(d?.cta) ? d.cta[0] : null;
+    const cta = firstCta(d?.cta);
     return cta?.has_micro_page && cta?.cta_key ? cta.cta_key : null;
   };
 
@@ -243,7 +252,7 @@ const TeamBlock = ({ members, cols = 3 }) => {
   if (!Array.isArray(members) || !members.length) return null;
 
   const getCtaKey = (m) => {
-    const cta = Array.isArray(m?.cta) ? m.cta[0] : null;
+    const cta = firstCta(m?.cta);
     return cta?.has_micro_page && cta?.cta_key ? cta.cta_key : null;
   };
 
@@ -460,7 +469,8 @@ const NormalCardsBlock = ({ cards }) => {
     if (card?.action_type === "pdf" && card?.pdf) {
       return { href: resolveImage(card.pdf), external: true };
     }
-    const ctaKey = card?.cta?.[0]?.cta_key || card?.cta_key;
+    const cta = firstCta(card?.cta);
+    const ctaKey = (cta?.has_micro_page !== false && cta?.cta_key) || card?.cta_key;
     if (ctaKey) {
       return {
         href: base ? `${base}/${ctaKey}` : `/${ctaKey}`,

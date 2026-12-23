@@ -129,14 +129,20 @@ export default defineConfig(({ mode }) => ({
       // CORS errors). Opt-in via VITE_FILE_PROXY_TARGET in your local .env
       // (e.g. http://127.0.0.1:8001 with a second `php -S` running); without
       // it, images use the normal 8000 backend and nothing changes.
+      // Both targets follow VITE_API_BASE from .env (default 127.0.0.1:8000),
+      // so a backend started on another port (e.g. --port=8001 when 8000 is
+      // taken by a different project) only needs the .env line changed.
       "/api/file": {
         target:
           loadEnv(mode, process.cwd(), "").VITE_FILE_PROXY_TARGET ||
+          loadEnv(mode, process.cwd(), "").VITE_API_BASE ||
           "http://127.0.0.1:8000",
         changeOrigin: true,
       },
       "/api": {
-        target: "http://127.0.0.1:8000",
+        target:
+          loadEnv(mode, process.cwd(), "").VITE_API_BASE ||
+          "http://127.0.0.1:8000",
         changeOrigin: true,
       },
     },
